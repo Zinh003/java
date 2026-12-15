@@ -3,6 +3,7 @@ package com.quanlybandienthoai.controller;
 import com.quanlybandienthoai.entity.ChiTietHoaDon;
 import com.quanlybandienthoai.entity.DienThoai;
 import com.quanlybandienthoai.entity.HoaDon;
+import com.quanlybandienthoai.entity.KhachHang;
 import com.quanlybandienthoai.entity.Nguoi;
 import com.quanlybandienthoai.service.DienThoaiService;
 import com.quanlybandienthoai.service.HoaDonService;
@@ -42,15 +43,24 @@ public class HoaDonController {
     @GetMapping
     public String list(@RequestParam(required = false) String keyword,
                        @RequestParam(required = false) String tinhTrang,
+                       HttpSession session,
                        Model model) {
         List<HoaDon> invoices = hoaDonService.search(keyword, tinhTrang);
+        Nguoi current = resolveUser(session);
+        if (current instanceof KhachHang) {
+            invoices = invoices.stream()
+                    .filter(hd -> current.getId().equals(hd.getMakh()))
+                    .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+        }
         Collections.reverse(invoices);
 
         model.addAttribute("activePage", "hoadon");
         model.addAttribute("invoices", invoices);
         model.addAttribute("keyword", keyword == null ? "" : keyword);
         model.addAttribute("tinhTrang", tinhTrang == null ? "" : tinhTrang);
-        model.addAttribute("customers", nguoiService.findAllKhachHang());
+        model.addAttribute("customers", current instanceof KhachHang
+                ? List.of((KhachHang) current)
+                : nguoiService.findAllKhachHang());
         model.addAttribute("salesStaff", nguoiService.findNhanVienByRole("NhanVienBanHang"));
         model.addAttribute("phones", dienThoaiService.findAll());
         model.addAttribute("completedRevenue", hoaDonService.getTotalRevenueCompleted());
@@ -58,10 +68,15 @@ public class HoaDonController {
     }
 
     @GetMapping("/{mahd}")
-    public String detail(@PathVariable String mahd, Model model, RedirectAttributes redirectAttributes) {
+    public String detail(@PathVariable String mahd, HttpSession session, Model model, RedirectAttributes redirectAttributes) {
         HoaDon hoaDon = hoaDonService.findById(mahd);
         if (hoaDon == null) {
             redirectAttributes.addFlashAttribute("error", "Không tìm thấy hóa đơn " + mahd);
+            return "redirect:/hoadon";
+        }
+        Nguoi current = resolveUser(session);
+        if (current instanceof KhachHang && !current.getId().equals(hoaDon.getMakh())) {
+            redirectAttributes.addFlashAttribute("error", "Bạn không có quyền xem hóa đơn của khách hàng khác.");
             return "redirect:/hoadon";
         }
         Map<String, String> phoneNames = new HashMap<>();
@@ -174,5 +189,13 @@ public class HoaDonController {
             return id;
         }
         return "nam";
+    }
+
+    private Nguoi resolveUser(HttpSession session) {
+        Object uid = session.getAttribute(GlobalModelAdvice.SESSION_USER_ID);
+        if (uid instanceof String id) {
+            return nguoiService.findById(id);
+        }
+        return null;
     }
 }

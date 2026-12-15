@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý Điện thoại')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Quản lý Điện thoại', 'Danh sách sản phẩm, giá bán và số lượng tồn kho')}"></header>
+
+        <main class="page-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Filter & Action Bar -->
+            <div class="card card-modern mb-4">
+                <div class="card-body">
+                    <form th:action="@{/dienthoai}" method="get" class="row g-2 align-items-center">
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                                       placeholder="Tìm theo mã, tên, màu sắc, giá, NCC...">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="loaiHang" class="form-select">
+                                <option value="">-- Tất cả hãng --</option>
+                                <option value="Apple" th:selected="${loaiHang == 'Apple'}">Apple (iOS)</option>
+                                <option value="Samsung" th:selected="${loaiHang == 'Samsung'}">Samsung (Android)</option>
+                                <option value="Oppo" th:selected="${loaiHang == 'Oppo'}">Oppo (Android)</option>
+                                <option value="Nokia" th:selected="${loaiHang == 'Nokia'}">Nokia (Android)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex gap-2 justify-content-md-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-funnel me-1"></i>Lọc
+                            </button>
+                            <a th:href="@{/dienthoai}" class="btn btn-outline-secondary">Đặt lại</a>
+                            <button th:if="${isAdmin or isWarehouse}" type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addPhoneModal">
+                                <i class="bi bi-plus-lg me-1"></i>Thêm điện thoại
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="card card-modern">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="bi bi-smartphone text-primary me-2"></i>Danh sách điện thoại
+                        <span class="badge bg-primary ms-2" th:text="${phones.size()} + ' mẫu'">0</span>
+                    </h6>
+                    <span class="text-muted small">Tổng tồn kho toàn cửa hàng: <strong th:text="${totalStock}">0</strong> máy</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>Mã ĐT</th>
+                            <th>Tên điện thoại</th>
+                            <th>Hãng</th>
+                            <th>Hệ điều hành</th>
+                            <th>Thế hệ</th>
+                            <th>Màu sắc</th>
+                            <th>Mã NSX</th>
+                            <th>Nhà cung cấp</th>
+                            <th class="text-end">Giá bán</th>
+                            <th class="text-center">Tồn kho</th>
+                            <th class="text-center" th:if="${isAdmin or isWarehouse}">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${phones.isEmpty()}">
+                            <td th:attr="colspan=${isAdmin or isWarehouse} ? 11 : 10" class="text-center py-4 text-muted">Không tìm thấy điện thoại nào.</td>
+                        </tr>
+                        <tr th:each="dt : ${phones}">
+                            <td class="fw-bold text-primary" th:text="${dt.maDienThoai}">DT001</td>
+                            <td class="fw-semibold" th:text="${dt.tenDienThoai}">Iphone X</td>
+                            <td>
+                                <span class="badge bg-light text-dark border" th:text="${dt.loaiHang}">Apple</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${dt.heDieuHanh == 'IOS'} ? 'bg-dark' : 'bg-success'"
+                                      th:text="${dt.heDieuHanh}">IOS</span>
+                            </td>
+                            <td th:text="${dt.theHe}">10</td>
+                            <td th:text="${dt.color}">Pink</td>
+                            <td th:text="${dt.maNSX}">NSX001</td>
+                            <td th:text="${dt.maNhaCungCap}">Meow</td>
+                            <td class="text-end fw-semibold"
+                                th:text="${#numbers.formatInteger(dt.giathanh, 1, 'COMMA')} + ' đ'">0 đ</td>
+                            <td class="text-center">
+                                <span class="badge rounded-pill"
+                                      th:classappend="${dt.soLuong < 30} ? 'bg-danger' : (${dt.soLuong < 100} ? 'bg-warning text-dark' : 'bg-success')"
+                                      th:text="${dt.soLuong}">0</span>
+                            </td>
+                            <td class="text-center text-nowrap" th:if="${isAdmin or isWarehouse}">
+                                <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                        data-bs-toggle="modal" data-bs-target="#editPhoneModal"
+                                        th:data-ma="${dt.maDienThoai}"
+                                        th:data-loai="${dt.loaiHang}"
+                                        th:data-ten="${dt.tenDienThoai}"
+                                        th:data-nsx="${dt.maNSX}"
+                                        th:data-color="${dt.color}"
+                                        th:data-gia="${dt.giathanh}"
+                                        th:data-thehe="${dt.theHe}"
+                                        th:data-ncc="${dt.maNhaCungCap}"
+                                        th:data-soluong="${dt.soLuong}"
+                                        onclick="fillEditPhoneModal(this)">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <form th:action="@{/dienthoai/delete}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xác nhận xóa điện thoại này?');">
+                                    <input type="hidden" name="maDienThoai" th:value="${dt.maDienThoai}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal Thêm Điện Thoại -->
+<div class="modal fade" id="addPhoneModal" tabindex="-1" th:if="${isAdmin or isWarehouse}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form th:action="@{/dienthoai/add}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle text-success me-2"></i>Thêm điện thoại mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Hãng điện thoại</label>
+                            <select name="loaiHang" class="form-select" required>
+                                <option value="Apple">Apple (iOS)</option>
+                                <option value="Samsung">Samsung (Android)</option>
+                                <option value="Oppo">Oppo (Android)</option>
+                                <option value="Nokia">Nokia (Android)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Tên điện thoại</label>
+                            <input type="text" name="tenDienThoai" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nhà sản xuất</label>
+                            <select name="maNSX" class="form-select" required>
+                                <option th:each="nsx : ${nsxList}" th:value="${nsx.maNSX}"
+                                        th:text="${nsx.maNSX} + ' - ' + ${nsx.tenNSX}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nhà cung cấp</label>
+                            <select name="maNhaCungCap" class="form-select" required>
+                                <option th:each="ncc : ${nccList}" th:value="${ncc.ten}"
+                                        th:text="${ncc.maNCC} + ' - ' + ${ncc.ten}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Màu sắc</label>
+                            <input type="text" name="color" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Thế hệ</label>
+                            <input type="text" name="theHe" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Giá bán</label>
+                            <input type="number" name="giathanh" min="1" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Số lượng tồn kho</label>
+                            <input type="number" name="soLuong" min="0" value="10" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success">Lưu điện thoại</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sửa Điện Thoại -->
+<div class="modal fade" id="editPhoneModal" tabindex="-1" th:if="${isAdmin or isWarehouse}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form th:action="@{/dienthoai/update}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square text-primary me-2"></i>Cập nhật điện thoại</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="maDienThoai" id="editMaDT">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Hãng điện thoại</label>
+                            <select name="loaiHang" id="editLoai" class="form-select" required>
+                                <option value="Apple">Apple (iOS)</option>
+                                <option value="Samsung">Samsung (Android)</option>
+                                <option value="Oppo">Oppo (Android)</option>
+                                <option value="Nokia">Nokia (Android)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Tên điện thoại</label>
+                            <input type="text" name="tenDienThoai" id="editTen" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Mã NSX</label>
+                            <select name="maNSX" id="editNSX" class="form-select" required>
+                                <option th:each="nsx : ${nsxList}" th:value="${nsx.maNSX}"
+                                        th:text="${nsx.maNSX} + ' - ' + ${nsx.tenNSX}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nhà cung cấp</label>
+                            <input type="text" name="maNhaCungCap" id="editNCC" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Màu sắc</label>
+                            <input type="text" name="color" id="editColor" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Thế hệ</label>
+                            <input type="text" name="theHe" id="editTheHe" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Giá bán</label>
+                            <input type="number" name="giathanh" id="editGia" min="1" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Số lượng tồn kho</label>
+                            <input type="number" name="soLuong" id="editSoLuong" min="0" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    function fillEditPhoneModal(btn) {
+        document.getElementById('editMaDT').value = btn.dataset.ma;
+        document.getElementById('editLoai').value = btn.dataset.loai;
+        document.getElementById('editTen').value = btn.dataset.ten;
+        document.getElementById('editNSX').value = btn.dataset.nsx;
+        document.getElementById('editColor').value = btn.dataset.color;
+        document.getElementById('editGia').value = btn.dataset.gia;
+        document.getElementById('editTheHe').value = btn.dataset.thehe;
+        document.getElementById('editNCC').value = btn.dataset.ncc;
+        document.getElementById('editSoLuong').value = btn.dataset.soluong;
+    }
+</script>
+</body>
+</html>

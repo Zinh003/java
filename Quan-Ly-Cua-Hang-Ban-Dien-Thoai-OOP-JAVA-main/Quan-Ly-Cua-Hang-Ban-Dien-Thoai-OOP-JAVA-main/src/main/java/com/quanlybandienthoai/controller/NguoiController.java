@@ -1,6 +1,10 @@
 package com.quanlybandienthoai.controller;
 
+import com.quanlybandienthoai.entity.KhachHang;
+import com.quanlybandienthoai.entity.Nguoi;
+import com.quanlybandienthoai.entity.QuanLy;
 import com.quanlybandienthoai.service.NguoiService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,6 +12,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.Collections;
 
 @Controller
 @RequestMapping("/nguoi")
@@ -20,19 +26,36 @@ public class NguoiController {
     }
 
     @GetMapping
-    public String list(@RequestParam(defaultValue = "nhanvien") String tab,
+    public String list(@RequestParam(required = false) String tab,
                        @RequestParam(required = false) String keyword,
                        @RequestParam(required = false) String role,
-                       Model model) {
+                       HttpSession session,
+                       Model model,
+                       RedirectAttributes redirectAttributes) {
+        Nguoi currentUser = resolveCurrentUser(session);
+        boolean admin = currentUser instanceof QuanLy;
+
+        String effectiveTab;
+        if (!admin) {
+            if ("nhanvien".equalsIgnoreCase(tab)) {
+                redirectAttributes.addFlashAttribute("error", "Bạn không có quyền truy cập Quản lý Nhân viên.");
+                return "redirect:/nguoi?tab=khachhang";
+            }
+            effectiveTab = "khachhang";
+        } else {
+            effectiveTab = (tab == null || tab.isBlank()) ? "nhanvien" : tab;
+        }
+
         model.addAttribute("activePage", "nguoi");
-        model.addAttribute("tab", tab);
+        model.addAttribute("tab", effectiveTab);
         model.addAttribute("keyword", keyword == null ? "" : keyword);
         model.addAttribute("role", role == null ? "" : role);
-        model.addAttribute("employees", nguoiService.searchNhanVien(
-                "nhanvien".equals(tab) ? keyword : null, role));
+        model.addAttribute("employees", admin
+                ? nguoiService.searchNhanVien("nhanvien".equals(effectiveTab) ? keyword : null, role)
+                : Collections.emptyList());
         model.addAttribute("customers", nguoiService.searchKhachHang(
-                "khachhang".equals(tab) ? keyword : null));
-        model.addAttribute("totalEmployees", nguoiService.findAllNhanVien().size());
+                "khachhang".equals(effectiveTab) ? keyword : null));
+        model.addAttribute("totalEmployees", admin ? nguoiService.findAllNhanVien().size() : 0);
         model.addAttribute("totalCustomers", nguoiService.findAllKhachHang().size());
         return "nguoi";
     }
@@ -48,7 +71,12 @@ public class NguoiController {
                               @RequestParam String cmnd,
                               @RequestParam String password,
                               @RequestParam int mucLuong,
+                              HttpSession session,
                               RedirectAttributes redirectAttributes) {
+        if (!(resolveCurrentUser(session) instanceof QuanLy)) {
+            redirectAttributes.addFlashAttribute("error", "Chỉ Quản lý mới được phép thêm nhân viên.");
+            return "redirect:/nguoi?tab=khachhang";
+        }
         try {
             nguoiService.createNhanVien(chucVu, id.trim(), hoTen, diaChi, sdt, ngaySinh, gioiTinh, cmnd, password, mucLuong);
             redirectAttributes.addFlashAttribute("success", "Đã thêm nhân viên " + hoTen);
@@ -87,21 +115,39 @@ public class NguoiController {
                          @RequestParam String cmnd,
                          @RequestParam(required = false) String password,
                          @RequestParam(required = false) Integer mucLuong,
-                         @RequestParam(defaultValue = "nhanvien") String tab,
+                         @RequestParam(defaultValue = "khachhang") String tab,
+                         HttpSession session,
                          RedirectAttributes redirectAttributes) {
+        Nguoi currentUser = resolveCurrentUser(session);
+        boolean admin = currentUser instanceof QuanLy;
+        Nguoi target = nguoiService.findById(id);
+
+        if (!admin && !(target instanceof KhachHang)) {
+            redirectAttributes.addFlashAttribute("error", "Bạn chỉ được phép sửa thông tin Khách hàng.");
+            return "redirect:/nguoi?tab=khachhang";
+        }
         try {
-            nguoiService.updateNguoi(id, hoTen, diaChi, sdt, ngaySinh, gioiTinh, cmnd, password, mucLuong);
+            nguoiService.updateNguoi(id, hoTen, diaChi, sdt, ngaySinh, gioiTinh, cmnd, password, admin ? mucLuong : null);
             redirectAttributes.addFlashAttribute("success", "Đã cập nhật thông tin tài khoản " + id);
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Cập nhật thất bại: " + e.getMessage());
         }
-        return "redirect:/nguoi?tab=" + tab;
+        return "redirect:/nguoi?tab=" + (admin ? tab : "khachhang");
     }
 
     @PostMapping("/delete")
     public String delete(@RequestParam String id,
-                         @RequestParam(defaultValue = "nhanvien") String tab,
+                         @RequestParam(defaultValue = "khachhang") String tab,
+                         HttpSession session,
                          RedirectAttributes redirectAttributes) {
+        Nguoi currentUser = resolveCurrentUser(session);
+        boolean admin = currentUser instanceof QuanLy;
+        Nguoi target = nguoiService.findById(id);
+
+        if (!admin && !(target instanceof KhachHang)) {
+            redirectAttributes.addFlashAttribute("error", "Bạn chỉ được phép xóa tài khoản Khách hàng.");
+            return "redirect:/nguoi?tab=khachhang";
+        }
         try {
             if (nguoiService.deleteById(id)) {
                 redirectAttributes.addFlashAttribute("success", "Đã xóa tài khoản " + id);
@@ -111,6 +157,14 @@ public class NguoiController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
-        return "redirect:/nguoi?tab=" + tab;
+        return "redirect:/nguoi?tab=" + (admin ? tab : "khachhang");
+    }
+
+    private Nguoi resolveCurrentUser(HttpSession session) {
+        Object uid = session.getAttribute(GlobalModelAdvice.SESSION_USER_ID);
+        if (uid instanceof String id) {
+            return nguoiService.findById(id);
+        }
+        return null;
     }
 }

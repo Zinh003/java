@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isAdmin} ? 'Quản lý Nhân viên &amp; Khách hàng' : 'Quản lý Khách hàng')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar(${isAdmin} ? 'Nhân viên &amp; Khách hàng' : 'Quản lý Khách hàng', ${isAdmin} ? 'Quản lý tài khoản nhân sự, phân quyền và khách hàng' : 'Tra cứu, thêm và cập nhật thông tin khách hàng')}"></header>
+
+        <main class="page-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Tabs (Chỉ Quản lý mới thấy tab Nhân viên) -->
+            <ul class="nav nav-pills mb-3 gap-2">
+                <li class="nav-item" th:if="${isAdmin}">
+                    <a class="nav-link" th:classappend="${tab == 'nhanvien'} ? 'active'" th:href="@{/nguoi?tab=nhanvien}">
+                        <i class="bi bi-person-badge me-1"></i>Nhân viên
+                        <span class="badge bg-light text-dark ms-1" th:text="${totalEmployees}">0</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${tab == 'khachhang'} ? 'active'" th:href="@{/nguoi?tab=khachhang}">
+                        <i class="bi bi-people me-1"></i>Khách hàng
+                        <span class="badge bg-light text-dark ms-1" th:text="${totalCustomers}">0</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Filter Bar -->
+            <div class="card card-modern mb-4">
+                <div class="card-body">
+                    <form th:action="@{/nguoi}" method="get" class="row g-2 align-items-center">
+                        <input type="hidden" name="tab" th:value="${tab}">
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                                       placeholder="Tìm theo ID, họ tên, SĐT, địa chỉ, CMND...">
+                            </div>
+                        </div>
+                        <div class="col-md-3" th:if="${isAdmin and tab == 'nhanvien'}">
+                            <select name="role" class="form-select">
+                                <option value="">-- Tất cả chức vụ --</option>
+                                <option value="QuanLy" th:selected="${role == 'QuanLy'}">Quản lý</option>
+                                <option value="NhanVienBanHang" th:selected="${role == 'NhanVienBanHang'}">Nhân viên bán hàng</option>
+                                <option value="NhanVienThuKho" th:selected="${role == 'NhanVienThuKho'}">Nhân viên thủ kho</option>
+                            </select>
+                        </div>
+                        <div class="col d-flex gap-2 justify-content-md-end">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Tìm</button>
+                            <a th:href="@{/nguoi(tab=${tab})}" class="btn btn-outline-secondary">Đặt lại</a>
+                            <button th:if="${isAdmin and tab == 'nhanvien'}" type="button" class="btn btn-success"
+                                    data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
+                                <i class="bi bi-person-plus me-1"></i>Thêm nhân viên
+                            </button>
+                            <button th:if="${tab == 'khachhang'}" type="button" class="btn btn-success"
+                                    data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+                                <i class="bi bi-person-plus me-1"></i>Thêm khách hàng
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Employees Table (Chỉ Quản lý) -->
+            <div class="card card-modern" th:if="${isAdmin and tab == 'nhanvien'}">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Họ tên</th>
+                            <th>Chức vụ</th>
+                            <th>SĐT</th>
+                            <th>Ngày sinh</th>
+                            <th>Giới tính</th>
+                            <th>Địa chỉ</th>
+                            <th>CMND</th>
+                            <th class="text-end">Mức lương</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${employees.isEmpty()}">
+                            <td colspan="10" class="text-center py-4 text-muted">Không có nhân viên nào.</td>
+                        </tr>
+                        <tr th:each="nv : ${employees}">
+                            <td class="fw-bold text-primary" th:text="${nv.id}">nam</td>
+                            <td class="fw-semibold" th:text="${nv.hoTen}">Huynh Ngoc Nam</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${nv.vaiTro == 'Quan ly'} ? 'bg-danger' : (${nv.vaiTro == 'Thu kho'} ? 'bg-info text-dark' : 'bg-primary')"
+                                      th:text="${nv.vaiTro}">Ban hang</span>
+                            </td>
+                            <td th:text="${nv.SDT}">1234</td>
+                            <td th:text="${nv.ngaySinh}">08/08/1998</td>
+                            <td th:text="${nv.gioiTinh}">Nam</td>
+                            <td th:text="${nv.diaChi}">TP.HCM</td>
+                            <td th:text="${nv.CMND}">231512</td>
+                            <td class="text-end fw-semibold"
+                                th:text="${#numbers.formatInteger(nv.mucLuong, 1, 'COMMA')} + ' đ'">0 đ</td>
+                            <td class="text-center text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                        data-bs-toggle="modal" data-bs-target="#editPersonModal"
+                                        th:data-id="${nv.id}"
+                                        th:data-hoten="${nv.hoTen}"
+                                        th:data-diachi="${nv.diaChi}"
+                                        th:data-sdt="${nv.SDT}"
+                                        th:data-ngaysinh="${nv.ngaySinh}"
+                                        th:data-gioitinh="${nv.gioiTinh}"
+                                        th:data-cmnd="${nv.CMND}"
+                                        th:data-luong="${nv.mucLuong}"
+                                        data-isnv="true"
+                                        data-tab="nhanvien"
+                                        onclick="fillEditPersonModal(this)">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <form th:action="@{/nguoi/delete}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xác nhận xóa nhân viên này?');">
+                                    <input type="hidden" name="id" th:value="${nv.id}">
+                                    <input type="hidden" name="tab" value="nhanvien">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Customers Table (Quản lý và Nhân viên bán hàng) -->
+            <div class="card card-modern" th:if="${tab == 'khachhang'}">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Họ tên</th>
+                            <th>SĐT</th>
+                            <th>Ngày sinh</th>
+                            <th>Giới tính</th>
+                            <th>Địa chỉ</th>
+                            <th>CMND</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${customers.isEmpty()}">
+                            <td colspan="8" class="text-center py-4 text-muted">Không có khách hàng nào.</td>
+                        </tr>
+                        <tr th:each="kh : ${customers}">
+                            <td class="fw-bold text-primary" th:text="${kh.id}">minh</td>
+                            <td class="fw-semibold" th:text="${kh.hoTen}">Ly Minh</td>
+                            <td th:text="${kh.SDT}">34234</td>
+                            <td th:text="${kh.ngaySinh}">08/08/2000</td>
+                            <td th:text="${kh.gioiTinh}">Nam</td>
+                            <td th:text="${kh.diaChi}">TP.HCM</td>
+                            <td th:text="${kh.CMND}">354235</td>
+                            <td class="text-center text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                        data-bs-toggle="modal" data-bs-target="#editPersonModal"
+                                        th:data-id="${kh.id}"
+                                        th:data-hoten="${kh.hoTen}"
+                                        th:data-diachi="${kh.diaChi}"
+                                        th:data-sdt="${kh.SDT}"
+                                        th:data-ngaysinh="${kh.ngaySinh}"
+                                        th:data-gioitinh="${kh.gioiTinh}"
+                                        th:data-cmnd="${kh.CMND}"
+                                        data-luong=""
+                                        data-isnv="false"
+                                        data-tab="khachhang"
+                                        onclick="fillEditPersonModal(this)">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <form th:action="@{/nguoi/delete}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xác nhận xóa khách hàng này?');">
+                                    <input type="hidden" name="id" th:value="${kh.id}">
+                                    <input type="hidden" name="tab" value="khachhang">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal Thêm Nhân Viên (Chỉ Quản lý) -->
+<div class="modal fade" id="addEmployeeModal" tabindex="-1" th:if="${isAdmin}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form th:action="@{/nguoi/nhanvien/add}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Thêm nhân viên mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">ID tài khoản</label>
+                            <input type="text" name="id" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Mật khẩu</label>
+                            <input type="text" name="password" class="form-control" value="123" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Chức vụ</label>
+                            <select name="chucVu" class="form-select" required>
+                                <option value="NhanVienBanHang">Nhân viên bán hàng</option>
+                                <option value="NhanVienThuKho">Nhân viên thủ kho</option>
+                                <option value="QuanLy">Quản lý</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Họ và tên</label>
+                            <input type="text" name="hoTen" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">SĐT</label>
+                            <input type="text" name="sdt" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Mức lương</label>
+                            <input type="number" name="mucLuong" min="0" value="100000" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Ngày sinh</label>
+                            <input type="text" name="ngaySinh" placeholder="dd/MM/yyyy" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Giới tính</label>
+                            <select name="gioiTinh" class="form-select">
+                                <option value="Nam">Nam</option>
+                                <option value="Nu">Nữ</option>
+                                <option value="Khac">Khác</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">CMND</label>
+                            <input type="text" name="cmnd" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Địa chỉ</label>
+                            <input type="text" name="diaChi" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success">Lưu nhân viên</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thêm Khách Hàng -->
+<div class="modal fade" id="addCustomerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form th:action="@{/nguoi/khachhang/add}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Thêm khách hàng mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">ID tài khoản</label>
+                            <input type="text" name="id" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Mật khẩu</label>
+                            <input type="text" name="password" class="form-control" value="123" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Họ và tên</label>
+                            <input type="text" name="hoTen" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">SĐT</label>
+                            <input type="text" name="sdt" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Ngày sinh</label>
+                            <input type="text" name="ngaySinh" placeholder="dd/MM/yyyy" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Giới tính</label>
+                            <select name="gioiTinh" class="form-select">
+                                <option value="Nam">Nam</option>
+                                <option value="Nu">Nữ</option>
+                                <option value="Khac">Khác</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">CMND</label>
+                            <input type="text" name="cmnd" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Địa chỉ</label>
+                            <input type="text" name="diaChi" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success">Lưu khách hàng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sửa Thông Tin -->
+<div class="modal fade" id="editPersonModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form th:action="@{/nguoi/update}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Cập nhật thông tin tài khoản</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="editPersonId">
+                    <input type="hidden" name="tab" id="editPersonTab">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Họ và tên</label>
+                            <input type="text" name="hoTen" id="editPersonName" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">SĐT</label>
+                            <input type="text" name="sdt" id="editPersonSdt" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Ngày sinh</label>
+                            <input type="text" name="ngaySinh" id="editPersonDob" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Giới tính</label>
+                            <select name="gioiTinh" id="editPersonGender" class="form-select">
+                                <option value="Nam">Nam</option>
+                                <option value="Nu">Nữ</option>
+                                <option value="Khac">Khác</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">CMND</label>
+                            <input type="text" name="cmnd" id="editPersonCmnd" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Mật khẩu mới (để trống nếu giữ nguyên)</label>
+                            <input type="text" name="password" class="form-control">
+                        </div>
+                        <div class="col-md-6" id="editSalaryGroup">
+                            <label class="form-label fw-semibold">Mức lương</label>
+                            <input type="number" name="mucLuong" id="editPersonSalary" min="0" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Địa chỉ</label>
+                            <input type="text" name="diaChi" id="editPersonAddr" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    function fillEditPersonModal(btn) {
+        document.getElementById('editPersonId').value = btn.dataset.id;
+        document.getElementById('editPersonTab').value = btn.dataset.tab;
+        document.getElementById('editPersonName').value = btn.dataset.hoten;
+        document.getElementById('editPersonAddr').value = btn.dataset.diachi;
+        document.getElementById('editPersonSdt').value = btn.dataset.sdt;
+        document.getElementById('editPersonDob').value = btn.dataset.ngaysinh;
+        document.getElementById('editPersonGender').value = btn.dataset.gioitinh;
+        document.getElementById('editPersonCmnd').value = btn.dataset.cmnd;
+
+        const isNv = btn.dataset.isnv === 'true';
+        const salaryGroup = document.getElementById('editSalaryGroup');
+        const salaryInput = document.getElementById('editPersonSalary');
+        if (isNv) {
+            salaryGroup.style.display = 'block';
+            salaryInput.value = btn.dataset.luong;
+        } else {
+            salaryGroup.style.display = 'none';
+            salaryInput.value = '';
+        }
+    }
+</script>
+</body>
+</html>

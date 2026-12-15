@@ -36,7 +36,7 @@
                                 <i class="bi bi-funnel me-1"></i>Lọc
                             </button>
                             <a th:href="@{/dienthoai}" class="btn btn-outline-secondary">Đặt lại</a>
-                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addPhoneModal">
+                            <button th:if="${isAdmin or isWarehouse}" type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addPhoneModal">
                                 <i class="bi bi-plus-lg me-1"></i>Thêm điện thoại
                             </button>
                         </div>
@@ -67,12 +67,12 @@
                             <th>Nhà cung cấp</th>
                             <th class="text-end">Giá bán</th>
                             <th class="text-center">Tồn kho</th>
-                            <th class="text-center">Thao tác</th>
+                            <th class="text-center" th:if="${isAdmin or isWarehouse}">Thao tác</th>
                         </tr>
                         </thead>
                         <tbody>
                         <tr th:if="${phones.isEmpty()}">
-                            <td colspan="11" class="text-center py-4 text-muted">Không tìm thấy điện thoại nào.</td>
+                            <td th:attr="colspan=${isAdmin or isWarehouse} ? 11 : 10" class="text-center py-4 text-muted">Không tìm thấy điện thoại nào.</td>
                         </tr>
                         <tr th:each="dt : ${phones}">
                             <td class="fw-bold text-primary" th:text="${dt.maDienThoai}">DT001</td>
@@ -96,7 +96,7 @@
                                       th:classappend="${dt.soLuong < 30} ? 'bg-danger' : (${dt.soLuong < 100} ? 'bg-warning text-dark' : 'bg-success')"
                                       th:text="${dt.soLuong}">0</span>
                             </td>
-                            <td class="text-center text-nowrap">
+                            <td class="text-center text-nowrap" th:if="${isAdmin or isWarehouse}">
                                 <button type="button" class="btn btn-sm btn-outline-primary me-1"
                                         data-bs-toggle="modal" data-bs-target="#editPhoneModal"
                                         th:data-ma="${dt.maDienThoai}"
@@ -129,7 +129,7 @@
 </div>
 
 <!-- Modal Thêm Điện Thoại -->
-<div class="modal fade" id="addPhoneModal" tabindex="-1">
+<div class="modal fade" id="addPhoneModal" tabindex="-1" th:if="${isAdmin or isWarehouse}">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <form th:action="@{/dienthoai/add}" method="post">
@@ -194,7 +194,7 @@
 </div>
 
 <!-- Modal Sửa Điện Thoại -->
-<div class="modal fade" id="editPhoneModal" tabindex="-1">
+<div class="modal fade" id="editPhoneModal" tabindex="-1" th:if="${isAdmin or isWarehouse}">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <form th:action="@{/dienthoai/update}" method="post">

@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "StudentManagementApplication",
+            "request": "launch",
+            "mainClass": "com.example.studentmanagement.StudentManagementApplication",
+            "projectName": "com.example-student-management"
+        },
+        {
+            "type": "java",
+            "name": "Debug Student Management",
+            "request": "launch",
+            "mainClass": "com.example.studentmanagement.StudentManagementApplication",
+            "projectName": "student-management",
+            "cwd": "${workspaceFolder}",
+            "vmArgs": "-Dserver.port=8081"
+        }
+    ]
+}

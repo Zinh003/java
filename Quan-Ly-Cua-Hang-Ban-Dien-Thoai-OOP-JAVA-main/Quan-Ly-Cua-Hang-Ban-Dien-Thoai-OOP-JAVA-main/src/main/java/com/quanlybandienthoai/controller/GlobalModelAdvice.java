@@ -1,6 +1,10 @@
 package com.quanlybandienthoai.controller;
 
+import com.quanlybandienthoai.entity.KhachHang;
 import com.quanlybandienthoai.entity.Nguoi;
+import com.quanlybandienthoai.entity.NhanVienBanHang;
+import com.quanlybandienthoai.entity.NhanVienThuKho;
+import com.quanlybandienthoai.entity.QuanLy;
 import com.quanlybandienthoai.service.HoaDonService;
 import com.quanlybandienthoai.service.NguoiService;
 import com.quanlybandienthoai.service.PhieuXuatService;
@@ -29,17 +33,29 @@ public class GlobalModelAdvice {
     public Nguoi currentUser(HttpSession session) {
         Object uid = session.getAttribute(SESSION_USER_ID);
         if (uid instanceof String id) {
-            Nguoi found = nguoiService.findById(id);
-            if (found != null) {
-                return found;
-            }
+            return nguoiService.findById(id);
         }
-        // Mac dinh dung tai khoan Quan ly (admin) de de dang thao tac tren web
-        Nguoi admin = nguoiService.findById("admin");
-        if (admin != null) {
-            return admin;
-        }
-        return nguoiService.findAll().stream().findFirst().orElse(null);
+        return null;
+    }
+
+    @ModelAttribute("isAdmin")
+    public boolean isAdmin(HttpSession session) {
+        return currentUser(session) instanceof QuanLy;
+    }
+
+    @ModelAttribute("isSales")
+    public boolean isSales(HttpSession session) {
+        return currentUser(session) instanceof NhanVienBanHang;
+    }
+
+    @ModelAttribute("isWarehouse")
+    public boolean isWarehouse(HttpSession session) {
+        return currentUser(session) instanceof NhanVienThuKho;
+    }
+
+    @ModelAttribute("isCustomer")
+    public boolean isCustomer(HttpSession session) {
+        return currentUser(session) instanceof KhachHang;
     }
 
     @ModelAttribute("pendingInvoiceCount")

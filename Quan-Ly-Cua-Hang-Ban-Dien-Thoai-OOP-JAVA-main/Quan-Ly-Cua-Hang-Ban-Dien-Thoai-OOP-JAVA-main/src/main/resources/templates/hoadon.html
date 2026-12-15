@@ -49,7 +49,7 @@
                         <i class="bi bi-receipt text-primary me-2"></i>Danh sách hóa đơn
                         <span class="badge bg-primary ms-2" th:text="${invoices.size()}">0</span>
                     </h6>
-                    <span class="text-muted small">
+                    <span class="text-muted small" th:if="${isAdmin}">
                         Doanh thu đã hoàn thành:
                         <strong class="text-success" th:text="${#numbers.formatInteger(completedRevenue, 1, 'COMMA')} + ' đ'">0 đ</strong>
                     </span>

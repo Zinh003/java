@@ -4,11 +4,13 @@ REST API quản lý sinh viên viết bằng Spring Boot 3 và Java 21+. Dữ li
 
 ## Chạy ứng dụng
 
-Đảm bảo đã cài JDK 21+ (project có Maven Wrapper nên không cần cài Maven riêng), sau đó chạy tại thư mục project:
+Đảm bảo đã cài JDK 21+ (project có Maven Wrapper nên không cần cài Maven riêng). Có thể chạy tại thư mục project bằng:
 
-```bash
-./mvnw spring-boot:run
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\run.ps1
 ```
+
+Trong VS Code, mở đúng thư mục `student-management`, sau đó chọn **Terminal → Run Task → Run Student Management** để chạy hoặc nhấn **F5** với cấu hình **Debug Student Management** để debug.
 
 Ứng dụng chạy tại `http://localhost:8081`.
 

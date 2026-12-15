@@ -2,7 +2,6 @@ package com.quanlybandienthoai.controller;
 
 import com.quanlybandienthoai.entity.DienThoai;
 import com.quanlybandienthoai.entity.HoaDon;
-import com.quanlybandienthoai.entity.Nguoi;
 import com.quanlybandienthoai.service.DienThoaiService;
 import com.quanlybandienthoai.service.HoaDonService;
 import com.quanlybandienthoai.service.NguoiService;
@@ -10,13 +9,9 @@ import com.quanlybandienthoai.service.NhaCungCapService;
 import com.quanlybandienthoai.service.NhaSXService;
 import com.quanlybandienthoai.service.PhieuNhapService;
 import com.quanlybandienthoai.service.PhieuXuatService;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Collections;
 import java.util.Comparator;
@@ -91,56 +86,5 @@ public class HomeController {
         model.addAttribute("countExported", hoaDonService.countByStatus("Da xuat kho"));
         model.addAttribute("countReceived", hoaDonService.countByStatus("Da nhan hang"));
         return "dashboard";
-    }
-
-    @GetMapping("/login")
-    public String loginPage(Model model) {
-        model.addAttribute("activePage", "login");
-        model.addAttribute("accounts", nguoiService.findAll());
-        return "login";
-    }
-
-    @PostMapping("/login")
-    public String doLogin(@RequestParam String id,
-                          @RequestParam String password,
-                          HttpSession session,
-                          RedirectAttributes redirectAttributes) {
-        Nguoi user = nguoiService.login(id.trim(), password);
-        if (user == null) {
-            redirectAttributes.addFlashAttribute("error", "Sai tên đăng nhập hoặc mật khẩu!");
-            return "redirect:/login";
-        }
-        session.setAttribute(GlobalModelAdvice.SESSION_USER_ID, user.getId());
-        redirectAttributes.addFlashAttribute("success", "Đăng nhập thành công với tài khoản: " + user.getHoTen());
-        return "redirect:/";
-    }
-
-    @PostMapping("/register")
-    public String doRegister(@RequestParam String id,
-                             @RequestParam String hoTen,
-                             @RequestParam String diaChi,
-                             @RequestParam String sdt,
-                             @RequestParam String ngaySinh,
-                             @RequestParam String gioiTinh,
-                             @RequestParam String cmnd,
-                             @RequestParam String password,
-                             HttpSession session,
-                             RedirectAttributes redirectAttributes) {
-        try {
-            nguoiService.createKhachHang(id.trim(), hoTen, diaChi, sdt, ngaySinh, gioiTinh, cmnd, password);
-            session.setAttribute(GlobalModelAdvice.SESSION_USER_ID, id.trim());
-            redirectAttributes.addFlashAttribute("success", "Đăng ký tài khoản khách hàng thành công!");
-            return "redirect:/";
-        } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/login";
-        }
-    }
-
-    @GetMapping("/logout")
-    public String logout(HttpSession session, RedirectAttributes redirectAttributes) {
-        session.removeAttribute(GlobalModelAdvice.SESSION_USER_ID);
-        redirectAttributes.addFlashAttribute("success", "Đã đặt lại phiên làm việc về tài khoản mặc định.");
-        return "redirect:/login";
     }
 }

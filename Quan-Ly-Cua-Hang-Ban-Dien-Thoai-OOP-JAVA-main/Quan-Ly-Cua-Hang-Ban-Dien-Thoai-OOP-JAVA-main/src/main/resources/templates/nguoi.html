@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Quản lý Nhân viên &amp; Khách hàng')}"></head>
+<head th:replace="~{fragments/layout :: head(${isAdmin} ? 'Quản lý Nhân viên &amp; Khách hàng' : 'Quản lý Khách hàng')}"></head>
 <body>
 <div class="app-wrapper">
     <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
 
     <div class="main-content">
-        <header th:replace="~{fragments/layout :: topbar('Nhân viên &amp; Khách hàng', 'Quản lý tài khoản nhân sự, phân quyền và khách hàng')}"></header>
+        <header th:replace="~{fragments/layout :: topbar(${isAdmin} ? 'Nhân viên &amp; Khách hàng' : 'Quản lý Khách hàng', ${isAdmin} ? 'Quản lý tài khoản nhân sự, phân quyền và khách hàng' : 'Tra cứu, thêm và cập nhật thông tin khách hàng')}"></header>
 
         <main class="page-body">
             <div th:replace="~{fragments/layout :: alerts}"></div>
 
-            <!-- Tabs -->
+            <!-- Tabs (Chỉ Quản lý mới thấy tab Nhân viên) -->
             <ul class="nav nav-pills mb-3 gap-2">
-                <li class="nav-item">
+                <li class="nav-item" th:if="${isAdmin}">
                     <a class="nav-link" th:classappend="${tab == 'nhanvien'} ? 'active'" th:href="@{/nguoi?tab=nhanvien}">
                         <i class="bi bi-person-badge me-1"></i>Nhân viên
                         <span class="badge bg-light text-dark ms-1" th:text="${totalEmployees}">0</span>
@@ -39,7 +39,7 @@
                                        placeholder="Tìm theo ID, họ tên, SĐT, địa chỉ, CMND...">
                             </div>
                         </div>
-                        <div class="col-md-3" th:if="${tab == 'nhanvien'}">
+                        <div class="col-md-3" th:if="${isAdmin and tab == 'nhanvien'}">
                             <select name="role" class="form-select">
                                 <option value="">-- Tất cả chức vụ --</option>
                                 <option value="QuanLy" th:selected="${role == 'QuanLy'}">Quản lý</option>
@@ -50,7 +50,7 @@
                         <div class="col d-flex gap-2 justify-content-md-end">
                             <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Tìm</button>
                             <a th:href="@{/nguoi(tab=${tab})}" class="btn btn-outline-secondary">Đặt lại</a>
-                            <button th:if="${tab == 'nhanvien'}" type="button" class="btn btn-success"
+                            <button th:if="${isAdmin and tab == 'nhanvien'}" type="button" class="btn btn-success"
                                     data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
                                 <i class="bi bi-person-plus me-1"></i>Thêm nhân viên
                             </button>
@@ -63,8 +63,8 @@
                 </div>
             </div>
 
-            <!-- Employees Table -->
-            <div class="card card-modern" th:if="${tab == 'nhanvien'}">
+            <!-- Employees Table (Chỉ Quản lý) -->
+            <div class="card card-modern" th:if="${isAdmin and tab == 'nhanvien'}">
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
                         <thead>
@@ -129,7 +129,7 @@
                 </div>
             </div>
 
-            <!-- Customers Table -->
+            <!-- Customers Table (Quản lý và Nhân viên bán hàng) -->
             <div class="card card-modern" th:if="${tab == 'khachhang'}">
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
@@ -189,8 +189,8 @@
     </div>
 </div>
 
-<!-- Modal Thêm Nhân Viên -->
-<div class="modal fade" id="addEmployeeModal" tabindex="-1">
+<!-- Modal Thêm Nhân Viên (Chỉ Quản lý) -->
+<div class="modal fade" id="addEmployeeModal" tabindex="-1" th:if="${isAdmin}">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <form th:action="@{/nguoi/nhanvien/add}" method="post">
@@ -347,7 +347,7 @@
                             <select name="gioiTinh" id="editPersonGender" class="form-select">
                                 <option value="Nam">Nam</option>
                                 <option value="Nu">Nữ</option>
-                                <option value="Khac">Khac</option>
+                                <option value="Khac">Khác</option>
                             </select>
                         </div>
                         <div class="col-md-4">
