@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('NSX &amp; Nhà cung cấp')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Nhà sản xuất &amp; Nhà cung cấp', 'Quản lý thông tin hãng sản xuất và đối tác cung cấp hàng')}"></header>
+
+        <main class="page-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <ul class="nav nav-pills mb-3 gap-2">
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${tab == 'nsx'} ? 'active'" th:href="@{/doitac?tab=nsx}">
+                        <i class="bi bi-cpu me-1"></i>Nhà sản xuất (NSX)
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${tab == 'ncc'} ? 'active'" th:href="@{/doitac?tab=ncc}">
+                        <i class="bi bi-truck me-1"></i>Nhà cung cấp (NCC)
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Search & Add -->
+            <div class="card card-modern mb-4">
+                <div class="card-body">
+                    <form th:action="@{/doitac}" method="get" class="row g-2 align-items-center">
+                        <input type="hidden" name="tab" th:value="${tab}">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                                       placeholder="Tìm theo mã, tên, SĐT, địa chỉ, email...">
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-flex gap-2 justify-content-md-end">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Tìm</button>
+                            <a th:href="@{/doitac(tab=${tab})}" class="btn btn-outline-secondary">Đặt lại</a>
+                            <button th:if="${tab == 'nsx'}" type="button" class="btn btn-success"
+                                    data-bs-toggle="modal" data-bs-target="#addNsxModal">
+                                <i class="bi bi-plus-lg me-1"></i>Thêm NSX
+                            </button>
+                            <button th:if="${tab == 'ncc'}" type="button" class="btn btn-success"
+                                    data-bs-toggle="modal" data-bs-target="#addNccModal">
+                                <i class="bi bi-plus-lg me-1"></i>Thêm NCC
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- NSX Table -->
+            <div class="card card-modern" th:if="${tab == 'nsx'}">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>Mã NSX</th>
+                            <th>Tên nhà sản xuất</th>
+                            <th>SĐT</th>
+                            <th>Địa chỉ</th>
+                            <th>Email</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="nsx : ${nsxList}">
+                            <td class="fw-bold text-primary" th:text="${nsx.maNSX}">NSX001</td>
+                            <td class="fw-semibold" th:text="${nsx.tenNSX}">Apple</td>
+                            <td th:text="${nsx.sdtNSX}">58495</td>
+                            <td th:text="${nsx.diachiNSX}">ABC</td>
+                            <td th:text="${nsx.emailNSX}">Apple@email</td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                        data-bs-toggle="modal" data-bs-target="#editNsxModal"
+                                        th:data-ma="${nsx.maNSX}"
+                                        th:data-ten="${nsx.tenNSX}"
+                                        th:data-sdt="${nsx.sdtNSX}"
+                                        th:data-dc="${nsx.diachiNSX}"
+                                        th:data-email="${nsx.emailNSX}"
+                                        onclick="fillEditNsx(this)">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <form th:action="@{/doitac/nsx/delete}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xóa nhà sản xuất này?');">
+                                    <input type="hidden" name="maNSX" th:value="${nsx.maNSX}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- NCC Table -->
+            <div class="card card-modern" th:if="${tab == 'ncc'}">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>Mã NCC</th>
+                            <th>Tên nhà cung cấp</th>
+                            <th>Địa chỉ</th>
+                            <th>SĐT</th>
+                            <th>Email</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ncc : ${nccList}">
+                            <td class="fw-bold text-primary" th:text="${ncc.maNCC}">NCC001</td>
+                            <td class="fw-semibold" th:text="${ncc.ten}">Meow</td>
+                            <td th:text="${ncc.diaChi}">TPHCM</td>
+                            <td th:text="${ncc.sdt}">9045495</td>
+                            <td th:text="${ncc.email}">Meow@email</td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                        data-bs-toggle="modal" data-bs-target="#editNccModal"
+                                        th:data-ma="${ncc.maNCC}"
+                                        th:data-ten="${ncc.ten}"
+                                        th:data-dc="${ncc.diaChi}"
+                                        th:data-sdt="${ncc.sdt}"
+                                        th:data-email="${ncc.email}"
+                                        onclick="fillEditNcc(this)">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <form th:action="@{/doitac/ncc/delete}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xóa nhà cung cấp này?');">
+                                    <input type="hidden" name="maNCC" th:value="${ncc.maNCC}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal Add NSX -->
+<div class="modal fade" id="addNsxModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form th:action="@{/doitac/nsx/add}" method="post">
+                <div class="modal-header"><h5 class="modal-title fw-bold">Thêm nhà sản xuất</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label fw-semibold">Tên NSX</label><input type="text" name="tenNSX" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">SĐT</label><input type="text" name="sdtNSX" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Địa chỉ</label><input type="text" name="diachiNSX" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Email</label><input type="text" name="emailNSX" class="form-control" required></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-success">Lưu</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit NSX -->
+<div class="modal fade" id="editNsxModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form th:action="@{/doitac/nsx/update}" method="post">
+                <div class="modal-header"><h5 class="modal-title fw-bold">Cập nhật nhà sản xuất</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" name="maNSX" id="editNsxMa">
+                    <div class="mb-3"><label class="form-label fw-semibold">Tên NSX</label><input type="text" name="tenNSX" id="editNsxTen" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">SĐT</label><input type="text" name="sdtNSX" id="editNsxSdt" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Địa chỉ</label><input type="text" name="diachiNSX" id="editNsxDc" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Email</label><input type="text" name="emailNSX" id="editNsxEmail" class="form-control" required></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary">Cập nhật</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Add NCC -->
+<div class="modal fade" id="addNccModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form th:action="@{/doitac/ncc/add}" method="post">
+                <div class="modal-header"><h5 class="modal-title fw-bold">Thêm nhà cung cấp</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label fw-semibold">Tên NCC</label><input type="text" name="ten" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Địa chỉ</label><input type="text" name="diaChi" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">SĐT</label><input type="text" name="sdt" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Email</label><input type="text" name="email" class="form-control" required></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-success">Lưu</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit NCC -->
+<div class="modal fade" id="editNccModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form th:action="@{/doitac/ncc/update}" method="post">
+                <div class="modal-header"><h5 class="modal-title fw-bold">Cập nhật nhà cung cấp</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" name="maNCC" id="editNccMa">
+                    <div class="mb-3"><label class="form-label fw-semibold">Tên NCC</label><input type="text" name="ten" id="editNccTen" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Địa chỉ</label><input type="text" name="diaChi" id="editNccDc" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">SĐT</label><input type="text" name="sdt" id="editNccSdt" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Email</label><input type="text" name="email" id="editNccEmail" class="form-control" required></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary">Cập nhật</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    function fillEditNsx(btn) {
+        document.getElementById('editNsxMa').value = btn.dataset.ma;
+        document.getElementById('editNsxTen').value = btn.dataset.ten;
+        document.getElementById('editNsxSdt').value = btn.dataset.sdt;
+        document.getElementById('editNsxDc').value = btn.dataset.dc;
+        document.getElementById('editNsxEmail').value = btn.dataset.email;
+    }
+    function fillEditNcc(btn) {
+        document.getElementById('editNccMa').value = btn.dataset.ma;
+        document.getElementById('editNccTen').value = btn.dataset.ten;
+        document.getElementById('editNccDc').value = btn.dataset.dc;
+        document.getElementById('editNccSdt').value = btn.dataset.sdt;
+        document.getElementById('editNccEmail').value = btn.dataset.email;
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chi tiết Hóa đơn')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Chi tiết Hóa đơn ' + ${hoaDon.mahd}, 'Xem sản phẩm, cập nhật số lượng và xử lý trạng thái')}"></header>
+
+        <main class="page-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="mb-3 d-flex justify-content-between align-items-center">
+                <a th:href="@{/hoadon}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+                </a>
+                <span class="badge fs-6 px-3 py-2"
+                      th:classappend="${hoaDon.tinhTrang == 'Da nhan hang'} ? 'bg-success' : (${hoaDon.tinhTrang == 'Da xuat kho'} ? 'bg-warning text-dark' : (${hoaDon.tinhTrang == 'Da xac nhan'} ? 'bg-info text-dark' : 'bg-primary'))"
+                      th:text="${hoaDon.tinhTrang}">Status</span>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card card-modern">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle text-primary me-2"></i>Thông tin hóa đơn</h6>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-5 text-muted">Mã hóa đơn:</dt>
+                                <dd class="col-7 fw-bold" th:text="${hoaDon.mahd}">HD001</dd>
+
+                                <dt class="col-5 text-muted">Ngày xuất:</dt>
+                                <dd class="col-7" th:text="${hoaDon.timexuat}">12/12/2020</dd>
+
+                                <dt class="col-5 text-muted">Khách hàng:</dt>
+                                <dd class="col-7">
+                                    <span class="fw-semibold" th:text="${hoaDon.makh}">minh</span>
+                                    <div class="small text-muted" th:if="${khachHang != null}" th:text="${khachHang.hoTen}"></div>
+                                </dd>
+
+                                <dt class="col-5 text-muted">NV bán hàng:</dt>
+                                <dd class="col-7">
+                                    <span th:text="${hoaDon.manv != null && !hoaDon.manv.isEmpty()} ? ${hoaDon.manv} : 'Chưa xác nhận'">nam</span>
+                                    <div class="small text-muted" th:if="${nhanVien != null}" th:text="${nhanVien.hoTen}"></div>
+                                </dd>
+
+                                <dt class="col-5 text-muted">Tổng tiền:</dt>
+                                <dd class="col-7 fs-5 fw-bold text-success"
+                                    th:text="${#numbers.formatInteger(hoaDon.tongtien, 1, 'COMMA')} + ' đ'">0 đ</dd>
+                            </dl>
+
+                            <!-- Workflow Actions -->
+                            <hr>
+                            <div th:if="${hoaDon.tinhTrang == 'Dang cho xac nhan'}">
+                                <form th:action="@{/hoadon/{id}/confirm(id=${hoaDon.mahd})}" method="post">
+                                    <label class="form-label small fw-semibold">Chọn nhân viên xác nhận:</label>
+                                    <select name="manv" class="form-select form-select-sm mb-2">
+                                        <option th:each="nv : ${salesStaff}" th:value="${nv.id}"
+                                                th:text="${nv.id} + ' - ' + ${nv.hoTen}"></option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="bi bi-check2-circle me-1"></i>Xác nhận hóa đơn &amp; Tạo phiếu xuất
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div th:if="${hoaDon.tinhTrang == 'Da xac nhan'}" class="alert alert-info mb-0 small">
+                                <i class="bi bi-box-seam me-1"></i>Hóa đơn đã xác nhận và đang chờ Thủ kho xuất hàng trong mục
+                                <a th:href="@{/kho?tab=xuat}" class="alert-link">Nhập / Xuất kho</a>.
+                            </div>
+
+                            <div th:if="${hoaDon.tinhTrang == 'Da xuat kho'}">
+                                <form th:action="@{/hoadon/{id}/receive(id=${hoaDon.mahd})}" method="post">
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="bi bi-bag-check-fill me-1"></i>Xác nhận đã nhận hàng
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card card-modern">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-list-ul text-primary me-2"></i>Chi tiết sản phẩm trong hóa đơn</h6>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Mã ĐT</th>
+                                    <th>Tên điện thoại</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-center" style="width: 170px;">Số lượng</th>
+                                    <th class="text-end">Thành tiền</th>
+                                    <th class="text-center">Xóa</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${hoaDon.dsCTHD == null || hoaDon.dsCTHD.cthd == null || hoaDon.dsCTHD.cthd.isEmpty()}">
+                                    <td colspan="6" class="text-center py-4 text-muted">Không có chi tiết sản phẩm.</td>
+                                </tr>
+                                <tr th:each="ct : ${hoaDon.dsCTHD?.cthd}">
+                                    <td class="fw-bold" th:text="${ct.madienthoai}">DT001</td>
+                                    <td th:text="${phoneNames.getOrDefault(ct.madienthoai, 'N/A')}">Iphone X</td>
+                                    <td class="text-end" th:text="${#numbers.formatInteger(ct.gia, 1, 'COMMA')} + ' đ'">0 đ</td>
+                                    <td class="text-center">
+                                        <form th:action="@{/hoadon/{id}/item/update(id=${hoaDon.mahd})}" method="post"
+                                              class="d-flex gap-1 justify-content-center">
+                                            <input type="hidden" name="maDienThoai" th:value="${ct.madienthoai}">
+                                            <input type="number" name="soLuong" th:value="${ct.sluong}" min="1"
+                                                   class="form-control form-control-sm text-center" style="width: 75px;">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary" title="Cập nhật">
+                                                <i class="bi bi-check"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                    <td class="text-end fw-semibold"
+                                        th:text="${#numbers.formatInteger(ct.gia * ct.sluong, 1, 'COMMA')} + ' đ'">0 đ</td>
+                                    <td class="text-center">
+                                        <form th:action="@{/hoadon/{id}/item/delete(id=${hoaDon.mahd})}" method="post"
+                                              onsubmit="return confirm('Xóa sản phẩm này khỏi hóa đơn?');">
+                                            <input type="hidden" name="maDienThoai" th:value="${ct.madienthoai}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

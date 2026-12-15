@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý Nhập / Xuất kho')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Quản lý Nhập / Xuất kho', 'Lập phiếu nhập hàng từ NCC và xác nhận xuất kho giao hàng')}"></header>
+
+        <main class="page-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Tabs & Stock Summary -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <ul class="nav nav-pills gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${tab == 'xuat'} ? 'active'" th:href="@{/kho?tab=xuat}">
+                            <i class="bi bi-box-arrow-right me-1"></i>Phiếu xuất kho
+                            <span class="badge bg-warning text-dark ms-1" th:if="${pendingExportCount > 0}"
+                                  th:text="${pendingExportCount}">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${tab == 'nhap'} ? 'active'" th:href="@{/kho?tab=nhap}">
+                            <i class="bi bi-box-arrow-in-down me-1"></i>Phiếu nhập kho
+                        </a>
+                    </li>
+                </ul>
+
+                <span class="badge bg-white text-dark border px-3 py-2 fs-6">
+                    <i class="bi bi-boxes text-primary me-1"></i>Tổng tồn kho:
+                    <strong class="text-primary" th:text="${totalStock}">0</strong> máy
+                </span>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="card card-modern mb-4">
+                <div class="card-body">
+                    <form th:action="@{/kho}" method="get" class="row g-2 align-items-center">
+                        <input type="hidden" name="tab" th:value="${tab}">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                                       placeholder="Tìm mã phiếu, hóa đơn, NCC, nhân viên, ngày, trạng thái...">
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-flex gap-2 justify-content-md-end">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Tìm kiếm</button>
+                            <a th:href="@{/kho(tab=${tab})}" class="btn btn-outline-secondary">Đặt lại</a>
+                            <button th:if="${tab == 'nhap'}" type="button" class="btn btn-success"
+                                    data-bs-toggle="modal" data-bs-target="#createImportModal">
+                                <i class="bi bi-plus-lg me-1"></i>Lập phiếu nhập kho
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Export Slips Table -->
+            <div class="card card-modern" th:if="${tab == 'xuat'}">
+                <div class="card-header bg-white py-3">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-truck text-primary me-2"></i>Danh sách phiếu xuất kho</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>Mã phiếu</th>
+                            <th>Mã hóa đơn</th>
+                            <th>Ngày</th>
+                            <th>NV bán hàng</th>
+                            <th>NV thủ kho</th>
+                            <th class="text-end">Tổng tiền</th>
+                            <th>Tình trạng</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${exports.isEmpty()}">
+                            <td colspan="8" class="text-center py-4 text-muted">Không có phiếu xuất kho nào.</td>
+                        </tr>
+                        <tr th:each="px : ${exports}">
+                            <td><a th:href="@{/kho/xuat/{id}(id=${px.IDPhieu})}" class="fw-bold text-decoration-none" th:text="${px.IDPhieu}">PX001</a></td>
+                            <td>
+                                <a th:href="@{/hoadon/{id}(id=${px.IDHoaDon})}" class="badge bg-light text-primary border text-decoration-none"
+                                   th:text="${px.IDHoaDon}">HD001</a>
+                            </td>
+                            <td th:text="${px.date}">12/12/2020</td>
+                            <td th:text="${px.IDNhanVien}">nam</td>
+                            <td th:text="${px.IDNhanVienThuKho != null && !px.IDNhanVienThuKho.isEmpty()} ? ${px.IDNhanVienThuKho} : 'Chưa gán'">vu</td>
+                            <td class="text-end fw-bold" th:text="${#numbers.formatInteger(px.sumMoney, 1, 'COMMA')} + ' đ'">0 đ</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${px.tinhTrang == 'Da xuat kho'} ? 'bg-success' : 'bg-warning text-dark'"
+                                      th:text="${px.tinhTrang}">Cho xuat kho</span>
+                            </td>
+                            <td class="text-center text-nowrap">
+                                <a th:href="@{/kho/xuat/{id}(id=${px.IDPhieu})}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="bi bi-eye"></i> Chi tiết
+                                </a>
+                                <form th:if="${px.tinhTrang == 'Cho xuat kho'}"
+                                      th:action="@{/kho/xuat/{id}/confirm(id=${px.IDPhieu})}" method="post" class="d-inline me-1">
+                                    <button type="submit" class="btn btn-sm btn-success" title="Xác nhận xuất kho">
+                                        <i class="bi bi-check2-all"></i> Xuất kho
+                                    </button>
+                                </form>
+                                <form th:action="@{/kho/xuat/delete}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xác nhận xóa phiếu xuất này?');">
+                                    <input type="hidden" name="idPhieu" th:value="${px.IDPhieu}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Import Slips Table -->
+            <div class="card card-modern" th:if="${tab == 'nhap'}">
+                <div class="card-header bg-white py-3">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-box-arrow-in-down text-success me-2"></i>Danh sách phiếu nhập kho</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>Mã phiếu</th>
+                            <th>Ngày nhập</th>
+                            <th>Nhà cung cấp</th>
+                            <th>NV thủ kho</th>
+                            <th class="text-end">Tổng tiền</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${imports.isEmpty()}">
+                            <td colspan="6" class="text-center py-4 text-muted">Không có phiếu nhập kho nào.</td>
+                        </tr>
+                        <tr th:each="pn : ${imports}">
+                            <td><a th:href="@{/kho/nhap/{id}(id=${pn.IDPhieu})}" class="fw-bold text-decoration-none" th:text="${pn.IDPhieu}">PN001</a></td>
+                            <td th:text="${pn.date}">23/8/2020</td>
+                            <td class="fw-semibold" th:text="${pn.IDNhaCungCap}">NCC001</td>
+                            <td th:text="${pn.IDNhanVien}">vu</td>
+                            <td class="text-end fw-bold text-success" th:text="${#numbers.formatInteger(pn.sumMoney, 1, 'COMMA')} + ' đ'">0 đ</td>
+                            <td class="text-center text-nowrap">
+                                <a th:href="@{/kho/nhap/{id}(id=${pn.IDPhieu})}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="bi bi-eye"></i> Chi tiết
+                                </a>
+                                <form th:action="@{/kho/nhap/delete}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xác nhận xóa phiếu nhập này?');">
+                                    <input type="hidden" name="idPhieu" th:value="${pn.IDPhieu}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal Lập Phiếu Nhập Kho -->
+<div class="modal fade" id="createImportModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form th:action="@{/kho/nhap/create}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-box-arrow-in-down text-success me-2"></i>Lập phiếu nhập kho mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nhà cung cấp</label>
+                            <select name="idNhaCungCap" class="form-select" required>
+                                <option th:each="ncc : ${nccList}" th:value="${ncc.maNCC}"
+                                        th:text="${ncc.maNCC} + ' - ' + ${ncc.ten}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nhân viên thủ kho</label>
+                            <select name="idNhanVien" class="form-select">
+                                <option th:each="tk : ${thuKhoList}" th:value="${tk.id}"
+                                        th:text="${tk.id} + ' - ' + ${tk.hoTen}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label fw-semibold mb-0">Danh sách điện thoại nhập kho</label>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="addImportRow()">
+                            <i class="bi bi-plus-circle me-1"></i>Thêm dòng
+                        </button>
+                    </div>
+
+                    <div id="importItemsContainer">
+                        <div class="row g-2 mb-2 import-item-row align-items-center">
+                            <div class="col-md-5">
+                                <select name="maDienThoai" class="form-select import-phone-select" onchange="syncImportPrice(this)" required>
+                                    <option th:each="dt : ${phones}" th:value="${dt.maDienThoai}"
+                                            th:data-price="${dt.giathanh}"
+                                            th:text="${dt.maDienThoai} + ' - ' + ${dt.tenDienThoai} + ' (Tồn: ' + ${dt.soLuong} + ')'"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="number" name="soLuong" value="10" min="1" class="form-control import-qty"
+                                       placeholder="Số lượng" onchange="recalcImportTotal()" onkeyup="recalcImportTotal()" required>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="number" name="donGia" min="1" class="form-control import-price"
+                                       placeholder="Đơn giá nhập" onchange="recalcImportTotal()" onkeyup="recalcImportTotal()" required>
+                            </div>
+                            <div class="col-md-1 text-end">
+                                <button type="button" class="btn btn-outline-danger w-100" onclick="removeImportRow(this)">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light border mt-3 mb-0 d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">Tổng tiền nhập kho:</span>
+                        <span class="fs-5 fw-bold text-success" id="importPreviewTotal">0 đ</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success">Lưu phiếu nhập &amp; Cộng tồn kho</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    function syncImportPrice(selectEl) {
+        const row = selectEl.closest('.import-item-row');
+        const opt = selectEl.options[selectEl.selectedIndex];
+        if (opt && opt.dataset.price) {
+            row.querySelector('.import-price').value = opt.dataset.price;
+        }
+        recalcImportTotal();
+    }
+
+    function addImportRow() {
+        const container = document.getElementById('importItemsContainer');
+        const firstRow = container.querySelector('.import-item-row');
+        const clone = firstRow.cloneNode(true);
+        clone.querySelector('.import-qty').value = 10;
+        container.appendChild(clone);
+        syncImportPrice(clone.querySelector('.import-phone-select'));
+    }
+
+    function removeImportRow(btn) {
+        const container = document.getElementById('importItemsContainer');
+        if (container.querySelectorAll('.import-item-row').length > 1) {
+            btn.closest('.import-item-row').remove();
+            recalcImportTotal();
+        }
+    }
+
+    function recalcImportTotal() {
+        let total = 0;
+        document.querySelectorAll('#importItemsContainer .import-item-row').forEach(row => {
+            const qty = parseInt(row.querySelector('.import-qty').value || '0', 10);
+            const price = parseInt(row.querySelector('.import-price').value || '0', 10);
+            if (!isNaN(qty) && !isNaN(price) && qty > 0 && price > 0) {
+                total += qty * price;
+            }
+        });
+        document.getElementById('importPreviewTotal').textContent = total.toLocaleString('en-US') + ' đ';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const firstSelect = document.querySelector('#importItemsContainer .import-phone-select');
+        if (firstSelect) {
+            syncImportPrice(firstSelect);
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chi tiết Phiếu xuất')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Chi tiết Phiếu xuất ' + ${phieuXuat.IDPhieu}, 'Kiểm tra hàng hóa và xác nhận xuất kho')}"></header>
+
+        <main class="page-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="mb-3 d-flex justify-content-between align-items-center">
+                <a th:href="@{/kho?tab=xuat}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách xuất kho
+                </a>
+                <span class="badge fs-6 px-3 py-2"
+                      th:classappend="${phieuXuat.tinhTrang == 'Da xuat kho'} ? 'bg-success' : 'bg-warning text-dark'"
+                      th:text="${phieuXuat.tinhTrang}">Cho xuat kho</span>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card card-modern">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold">Thông tin phiếu xuất</h6>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-5 text-muted">Mã phiếu:</dt>
+                                <dd class="col-7 fw-bold" th:text="${phieuXuat.IDPhieu}">PX001</dd>
+
+                                <dt class="col-5 text-muted">Hóa đơn:</dt>
+                                <dd class="col-7">
+                                    <a th:href="@{/hoadon/{id}(id=${phieuXuat.IDHoaDon})}" class="fw-bold text-decoration-none"
+                                       th:text="${phieuXuat.IDHoaDon}">HD001</a>
+                                </dd>
+
+                                <dt class="col-5 text-muted">Ngày:</dt>
+                                <dd class="col-7" th:text="${phieuXuat.date}">12/12/2020</dd>
+
+                                <dt class="col-5 text-muted">NV bán hàng:</dt>
+                                <dd class="col-7" th:text="${phieuXuat.IDNhanVien}">nam</dd>
+
+                                <dt class="col-5 text-muted">NV thủ kho:</dt>
+                                <dd class="col-7" th:text="${phieuXuat.IDNhanVienThuKho != null && !phieuXuat.IDNhanVienThuKho.isEmpty()} ? ${phieuXuat.IDNhanVienThuKho} : 'Chưa gán'">vu</dd>
+
+                                <dt class="col-5 text-muted">Tổng tiền:</dt>
+                                <dd class="col-7 fs-5 fw-bold text-primary"
+                                    th:text="${#numbers.formatInteger(phieuXuat.sumMoney, 1, 'COMMA')} + ' đ'">0 đ</dd>
+                            </dl>
+
+                            <div th:if="${phieuXuat.tinhTrang == 'Cho xuat kho'}">
+                                <hr>
+                                <form th:action="@{/kho/xuat/{id}/confirm(id=${phieuXuat.IDPhieu})}" method="post">
+                                    <label class="form-label small fw-semibold">Chọn nhân viên thủ kho:</label>
+                                    <select name="idNhanVienThuKho" class="form-select form-select-sm mb-2">
+                                        <option th:each="tk : ${thuKhoList}" th:value="${tk.id}"
+                                                th:text="${tk.id} + ' - ' + ${tk.hoTen}"></option>
+                                    </select>
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="bi bi-check2-all me-1"></i>Xác nhận xuất kho
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card card-modern">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold">Chi tiết điện thoại xuất</h6>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Mã ĐT</th>
+                                    <th>Tên điện thoại</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="ct : ${phieuXuat.dsChiTietPhieu?.chiTietList}">
+                                    <td class="fw-bold" th:text="${ct.IDDienThoai}">DT001</td>
+                                    <td th:text="${phoneNames.getOrDefault(ct.IDDienThoai, 'N/A')}">Iphone X</td>
+                                    <td class="text-center" th:text="${ct.soLuong}">10</td>
+                                    <td class="text-end" th:text="${#numbers.formatInteger(ct.donGia, 1, 'COMMA')} + ' đ'">0 đ</td>
+                                    <td class="text-end fw-semibold"
+                                        th:text="${#numbers.formatInteger(ct.donGia * ct.soLuong, 1, 'COMMA')} + ' đ'">0 đ</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

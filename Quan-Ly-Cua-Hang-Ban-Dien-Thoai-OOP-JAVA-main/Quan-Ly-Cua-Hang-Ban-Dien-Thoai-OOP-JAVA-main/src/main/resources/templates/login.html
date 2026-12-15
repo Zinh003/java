@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đăng nhập &amp; Tài khoản')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Tài khoản &amp; Đăng nhập', 'Chuyển đổi tài khoản hoặc đăng ký khách hàng mới')}"></header>
+
+        <main class="page-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="card card-modern">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-box-arrow-in-right text-primary me-2"></i>Đăng nhập hệ thống</h6>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/login}" method="post">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">ID tài khoản</label>
+                                    <input type="text" name="id" class="form-control" placeholder="Ví dụ: admin, nam, vu, minh" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Mật khẩu</label>
+                                    <input type="password" name="password" class="form-control" placeholder="Nhập mật khẩu" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-check2-circle me-1"></i>Đăng nhập
+                                </button>
+                            </form>
+
+                            <hr class="my-4">
+                            <div class="small text-muted fw-semibold mb-2">Tài khoản hiện có trong dbNguoi:</div>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered mb-0 small">
+                                    <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Mật khẩu</th>
+                                        <th>Vai trò</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="acc : ${accounts}">
+                                        <td class="fw-bold" th:text="${acc.id}">admin</td>
+                                        <td th:text="${acc.password}">admin</td>
+                                        <td th:text="${acc.vaiTro}">Quan ly</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="card card-modern">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-person-plus-fill text-success me-2"></i>Đăng ký tài khoản Khách hàng</h6>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/register}" method="post">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">ID đăng nhập</label>
+                                        <input type="text" name="id" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Mật khẩu</label>
+                                        <input type="password" name="password" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Họ và tên</label>
+                                        <input type="text" name="hoTen" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">Số điện thoại</label>
+                                        <input type="text" name="sdt" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Ngày sinh</label>
+                                        <input type="text" name="ngaySinh" class="form-control" placeholder="dd/MM/yyyy" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Giới tính</label>
+                                        <select name="gioiTinh" class="form-select">
+                                            <option value="Nam">Nam</option>
+                                            <option value="Nu">Nữ</option>
+                                            <option value="Khac">Khác</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">CMND / CCCD</label>
+                                        <input type="text" name="cmnd" class="form-control" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">Địa chỉ</label>
+                                        <input type="text" name="diaChi" class="form-control" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-success mt-3">
+                                    <i class="bi bi-person-check me-1"></i>Đăng ký ngay
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

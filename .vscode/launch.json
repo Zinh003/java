@@ -1,0 +1,21 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "StudentManagementApplication",
+            "request": "launch",
+            "mainClass": "com.example.studentmanagement.StudentManagementApplication",
+            "projectName": ""
+        },
+        {
+            "type": "java",
+            "name": "Spring Boot-MinishopApplication<com.fpt-minishop>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.fpt.minishop.MinishopApplication",
+            "projectName": "com.fpt-minishop",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

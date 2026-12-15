@@ -4,15 +4,16 @@ public class ProductEntity {
     private String name;
     private double price;
 
-    // Constructors
-    public ProductEntity() {}
+    
+    public ProductEntity() {
+    }
 
     public ProductEntity(String name, double price) {
         this.name = name;
         this.price = price;
     }
 
-    // Getters and Setters
+    
     public String getName() {
         return name;
     }
