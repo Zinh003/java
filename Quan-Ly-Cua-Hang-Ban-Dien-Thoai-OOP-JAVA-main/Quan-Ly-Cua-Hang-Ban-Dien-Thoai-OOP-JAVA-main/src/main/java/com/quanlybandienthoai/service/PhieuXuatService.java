@@ -33,6 +33,24 @@ public class PhieuXuatService {
         if (data != null && data.dsPhieuXuat != null) {
             dsPhieuXuat.addAll(data.dsPhieuXuat);
             this.count = Math.max(data.count, dsPhieuXuat.size());
+            boolean changed = false;
+            for (PhieuXuat px : dsPhieuXuat) {
+                if (px.getDsChiTietPhieu() != null) {
+                    for (ChiTietPhieu ct : px.getDsChiTietPhieu().getChiTietList()) {
+                        if (ct.getDonGia() > 0 && ct.getDonGia() < 100_000) {
+                            ct.setDonGia(ct.getDonGia() * 1000);
+                            changed = true;
+                        }
+                    }
+                    if (px.getSumMoney() > 0 && px.getSumMoney() < 100_000) {
+                        px.setSumMoney(px.getDsChiTietPhieu().tinhTongTien());
+                        changed = true;
+                    }
+                }
+            }
+            if (changed) {
+                save();
+            }
         } else {
             save();
         }

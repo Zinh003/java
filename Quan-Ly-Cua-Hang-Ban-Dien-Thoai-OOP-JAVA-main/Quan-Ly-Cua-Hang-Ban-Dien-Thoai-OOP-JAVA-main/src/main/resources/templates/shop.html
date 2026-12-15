@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cửa hàng Online - Điện thoại &amp; Laptop')}"></head>
+<body class="bg-light">
+
+<!-- Top Storefront Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark shadow-sm sticky-top" style="background: linear-gradient(90deg, #d70018, #991b1b);">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" th:href="@{/shop}">
+            <span class="rounded-3 px-2 py-1 bg-white text-danger">
+                <i class="bi bi-phone-fill"></i>
+            </span>
+            <span>Phone &amp; Laptop Store</span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a th:href="@{/shop/cart}" class="btn btn-light text-danger fw-bold position-relative">
+                <i class="bi bi-cart3 me-1"></i>Giỏ hàng
+                <span class="badge bg-danger ms-1" th:text="${cartCount}">0</span>
+            </a>
+            <a th:if="${currentUser != null}"
+               th:href="${isAdmin} ? @{/} : (${isWarehouse} ? @{/kho} : @{/hoadon})"
+               class="btn btn-outline-light btn-sm">
+                <i class="bi bi-speedometer2 me-1"></i>Quản trị
+            </a>
+            <a th:if="${currentUser == null}" th:href="@{/login}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-person-circle me-1"></i>Đăng nhập
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Hero Banner -->
+    <div class="card border-0 text-white mb-4 overflow-hidden shadow-sm"
+         style="border-radius: 16px; background: linear-gradient(135deg, #1e293b 0%, #d70018 100%);">
+        <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-warning text-dark fw-bold mb-2">CHÍNH HÃNG VN/A • GIÁ TỐT MỖI NGÀY</span>
+                <h3 class="fw-bold mb-1">Điện thoại &amp; Laptop Chính Hãng</h3>
+                <p class="mb-0 opacity-75">Hỗ trợ Trả góp 0%, Thu cũ lên đời trợ giá cao, Thanh toán VietQR tiện lợi.</p>
+            </div>
+            <a th:href="@{/shop/cart}" class="btn btn-light fw-bold text-danger px-4 py-2">
+                <i class="bi bi-bag-check me-1"></i>Xem giỏ hàng (<span th:text="${cartCount}">0</span>)
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Category Pills -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a th:href="@{/shop(keyword=${keyword}, loaiHang=${loaiHang})}"
+           class="btn btn-sm rounded-pill px-3 fw-semibold"
+           th:classappend="${loaiSanPham == ''} ? 'btn-danger' : 'btn-outline-danger'">
+            <i class="bi bi-grid-fill me-1"></i>Tất cả
+        </a>
+        <a th:href="@{/shop(loaiSanPham='DienThoai', keyword=${keyword}, loaiHang=${loaiHang})}"
+           class="btn btn-sm rounded-pill px-3 fw-semibold"
+           th:classappend="${loaiSanPham == 'DienThoai'} ? 'btn-danger' : 'btn-outline-danger'">
+            <i class="bi bi-phone me-1"></i>Điện thoại
+        </a>
+        <a th:href="@{/shop(loaiSanPham='Laptop', keyword=${keyword}, loaiHang=${loaiHang})}"
+           class="btn btn-sm rounded-pill px-3 fw-semibold"
+           th:classappend="${loaiSanPham == 'Laptop'} ? 'btn-danger' : 'btn-outline-danger'">
+            <i class="bi bi-laptop me-1"></i>Laptop
+        </a>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="card card-modern mb-4">
+        <div class="card-body">
+            <form th:action="@{/shop}" method="get" class="row g-2 align-items-center">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                               placeholder="Tìm tên máy, cấu hình, màu sắc, giá...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select name="loaiSanPham" class="form-select">
+                        <option value="">-- Tất cả loại sản phẩm --</option>
+                        <option value="DienThoai" th:selected="${loaiSanPham == 'DienThoai'}">Điện thoại</option>
+                        <option value="Laptop" th:selected="${loaiSanPham == 'Laptop'}">Laptop</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="loaiHang" class="form-select">
+                        <option value="">-- Tất cả hãng sản xuất --</option>
+                        <option th:each="b : ${brands}" th:value="${b}" th:text="${b}"
+                                th:selected="${loaiHang == b}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-danger w-100 fw-semibold"><i class="bi bi-funnel me-1"></i>Lọc</button>
+                    <a th:href="@{/shop}" class="btn btn-outline-secondary" title="Xóa lọc"><i class="bi bi-arrow-clockwise"></i></a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div th:if="${phones.isEmpty()}" class="alert alert-info text-center py-4">
+        Không có sản phẩm nào phù hợp với bộ lọc của bạn.
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3" th:each="dt : ${phones}">
+            <div class="cps-card h-100 d-flex flex-column">
+                <!-- Khung ảnh tỷ lệ chuẩn + Nhãn Giảm % & Trả góp 0% -->
+                <div class="cps-img-wrap">
+                    <span class="cps-discount-badge" th:if="${dt.phanTramGiamNiemYet > 0}"
+                          th:text="'Giảm ' + ${dt.phanTramGiamNiemYet} + '%'">Giảm 8%</span>
+                    <span class="cps-installment-badge">Trả góp 0%</span>
+
+                    <img th:src="${dt.effectiveImageUrl}"
+                         th:alt="${dt.tenDienThoai}"
+                         th:data-fallback="${dt.fallbackImageUrl}"
+                         onerror="this.onerror=null; this.src=this.dataset.fallback;">
+                </div>
+
+                <div class="card-body d-flex flex-column pt-2 px-3 pb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge bg-light text-dark border"
+                              th:text="${dt.loaiSanPhamLabel} + ' • ' + ${dt.loaiHang}">Điện thoại • Apple</span>
+                        <small class="fw-semibold"
+                               th:classappend="${dt.soLuong > 0} ? 'text-success' : 'text-danger'"
+                               th:text="${dt.soLuong > 0} ? ('Còn ' + ${dt.soLuong}) : 'Hết hàng'">Còn hàng</small>
+                    </div>
+
+                    <div class="cps-title mb-1" th:text="${dt.tenDienThoai}">iPhone 16 Pro Max</div>
+
+                    <p class="small text-muted mb-2" style="min-height: 36px; font-size: 0.78rem;"
+                       th:text="${dt.effectiveCauHinh}">
+                        6.9" Super Retina • A18 Pro • 256GB
+                    </p>
+
+                    <!-- Giá bán đỏ nổi bật & Giá niêm yết gạch ngang -->
+                    <div class="d-flex align-items-baseline flex-wrap gap-2 mt-auto mb-2">
+                        <span class="cps-price"
+                              th:text="${#numbers.formatInteger(dt.giathanh, 1, 'COMMA')} + 'đ'">34,990,000đ</span>
+                        <span class="cps-old-price" th:if="${dt.effectiveGiaNiemYet > dt.giathanh}"
+                              th:text="${#numbers.formatInteger(dt.effectiveGiaNiemYet, 1, 'COMMA')} + 'đ'">37,990,000đ</span>
+                    </div>
+
+                    <!-- Nhãn Thu cũ lên đời -->
+                    <div class="cps-promo-tag mb-3 d-flex align-items-center justify-content-between">
+                        <span><i class="bi bi-arrow-repeat me-1"></i>Thu cũ lên đời</span>
+                        <span class="text-muted" th:text="${dt.color}">Titan</span>
+                    </div>
+
+                    <form th:action="@{/shop/cart/add}" method="post">
+                        <input type="hidden" name="maDienThoai" th:value="${dt.maDienThoai}">
+                        <button type="submit" class="btn w-100 fw-bold"
+                                th:classappend="${dt.soLuong > 0} ? 'btn-danger' : 'btn-secondary disabled'"
+                                th:disabled="${dt.soLuong <= 0}">
+                            <i class="bi bi-cart-plus me-1"></i>
+                            <span th:text="${dt.soLuong > 0} ? 'Thêm vào giỏ' : 'Tạm hết hàng'">Thêm vào giỏ</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

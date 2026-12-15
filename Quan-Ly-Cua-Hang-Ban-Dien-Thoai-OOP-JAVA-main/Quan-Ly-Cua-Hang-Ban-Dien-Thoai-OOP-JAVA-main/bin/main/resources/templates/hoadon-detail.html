@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chi tiết Hóa đơn')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Chi tiết Hóa đơn ' + ${hoaDon.mahd}, 'Xem sản phẩm, thanh toán VietQR / Trả góp và xử lý trạng thái')}"></header>
+
+        <main class="page-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="mb-3 d-flex justify-content-between align-items-center">
+                <a th:href="@{/hoadon}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+                </a>
+                <span class="badge fs-6 px-3 py-2"
+                      th:classappend="${hoaDon.tinhTrang == 'Da nhan hang'} ? 'bg-success' : (${hoaDon.tinhTrang == 'Da xuat kho'} ? 'bg-warning text-dark' : (${hoaDon.tinhTrang == 'Da xac nhan'} ? 'bg-info text-dark' : 'bg-primary'))"
+                      th:text="${hoaDon.tinhTrang}">Status</span>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card card-modern mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle text-primary me-2"></i>Thông tin hóa đơn</h6>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-5 text-muted">Mã hóa đơn:</dt>
+                                <dd class="col-7 fw-bold" th:text="${hoaDon.mahd}">HD001</dd>
+
+                                <dt class="col-5 text-muted">Ngày xuất:</dt>
+                                <dd class="col-7" th:text="${hoaDon.timexuat}">12/12/2020</dd>
+
+                                <dt class="col-5 text-muted">Khách hàng:</dt>
+                                <dd class="col-7">
+                                    <span class="fw-semibold" th:text="${hoaDon.makh}">minh</span>
+                                    <div class="small text-muted" th:if="${khachHang != null}" th:text="${khachHang.hoTen}"></div>
+                                </dd>
+
+                                <dt class="col-5 text-muted">NV bán hàng:</dt>
+                                <dd class="col-7">
+                                    <span th:text="${hoaDon.manv != null && !hoaDon.manv.isEmpty()} ? ${hoaDon.manv} : 'Chưa xác nhận'">nam</span>
+                                    <div class="small text-muted" th:if="${nhanVien != null}" th:text="${nhanVien.hoTen}"></div>
+                                </dd>
+
+                                <dt class="col-5 text-muted" th:if="${hoaDon.maGiamGia != null && !hoaDon.maGiamGia.isEmpty()}">Mã giảm giá:</dt>
+                                <dd class="col-7" th:if="${hoaDon.maGiamGia != null && !hoaDon.maGiamGia.isEmpty()}">
+                                    <span class="badge bg-success" th:text="${hoaDon.maGiamGia} + ' (-' + ${hoaDon.phanTramGiam} + '%)'"></span>
+                                    <div class="small text-danger"
+                                         th:text="'-' + ${#numbers.formatInteger(hoaDon.soTienGiam, 1, 'COMMA')} + ' đ'"></div>
+                                </dd>
+
+                                <dt class="col-5 text-muted" th:if="${hoaDon.maThuCu != null && !hoaDon.maThuCu.isEmpty()}">Thu cũ đổi mới:</dt>
+                                <dd class="col-7" th:if="${hoaDon.maThuCu != null && !hoaDon.maThuCu.isEmpty()}">
+                                    <span class="badge bg-primary" th:text="${hoaDon.maThuCu}">TC001</span>
+                                    <div class="small text-primary"
+                                         th:text="'-' + ${#numbers.formatInteger(hoaDon.soTienThuCu, 1, 'COMMA')} + ' đ'"></div>
+                                </dd>
+
+                                <dt class="col-5 text-muted">Thanh toán:</dt>
+                                <dd class="col-7">
+                                    <span class="badge bg-dark" th:text="${hoaDon.effectivePaymentMethod}">Tiền mặt</span>
+                                </dd>
+
+                                <dt class="col-5 text-muted">Tổng tiền:</dt>
+                                <dd class="col-7 fs-5 fw-bold text-success"
+                                    th:text="${#numbers.formatInteger(hoaDon.tongtien, 1, 'COMMA')} + ' đ'">0 đ</dd>
+                            </dl>
+
+                            <!-- Workflow Actions -->
+                            <hr>
+                            <div th:if="${hoaDon.tinhTrang == 'Dang cho xac nhan'}">
+                                <form th:action="@{/hoadon/{id}/confirm(id=${hoaDon.mahd})}" method="post">
+                                    <label class="form-label small fw-semibold">Chọn nhân viên xác nhận:</label>
+                                    <select name="manv" class="form-select form-select-sm mb-2">
+                                        <option th:each="nv : ${salesStaff}" th:value="${nv.id}"
+                                                th:text="${nv.id} + ' - ' + ${nv.hoTen}"></option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="bi bi-check2-circle me-1"></i>Xác nhận hóa đơn &amp; Tạo phiếu xuất
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div th:if="${hoaDon.tinhTrang == 'Da xac nhan'}" class="alert alert-info mb-0 small">
+                                <i class="bi bi-box-seam me-1"></i>Hóa đơn đã xác nhận và đang chờ Thủ kho xuất hàng trong mục
+                                <a th:href="@{/kho?tab=xuat}" class="alert-link">Nhập / Xuất kho</a>.
+                            </div>
+
+                            <div th:if="${hoaDon.tinhTrang == 'Da xuat kho'}">
+                                <form th:action="@{/hoadon/{id}/receive(id=${hoaDon.mahd})}" method="post">
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="bi bi-bag-check-fill me-1"></i>Xác nhận đã nhận hàng
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VietQR Payment Box -->
+                    <div class="card card-modern mb-4" th:if="${hoaDon.effectivePaymentMethod == 'Chuyển khoản QR'}">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-qr-code-scan me-2"></i>Thanh toán VietQR</h6>
+                        </div>
+                        <div class="card-body text-center">
+                            <img th:src="${hoaDon.vietQrUrl}" alt="Mã QR VietQR"
+                                 class="img-fluid rounded border p-2 bg-white mb-2" style="max-width: 260px;">
+                            <div class="fw-bold text-danger fs-5"
+                                 th:text="${#numbers.formatInteger(hoaDon.tongtien, 1, 'COMMA')} + ' đ'">0 đ</div>
+                            <div class="small text-muted">Nội dung CK: <strong th:text="'Thanh toan ' + ${hoaDon.mahd}"></strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Installment Box -->
+                    <div class="card card-modern mb-4" th:if="${hoaDon.effectivePaymentMethod == 'Trả góp'}">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold text-warning"><i class="bi bi-calendar2-check me-2"></i>Thông tin Trả góp</h6>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0 small">
+                                <dt class="col-6 text-muted">Trả trước (<span th:text="${hoaDon.phanTramTraTruoc}">30</span>%):</dt>
+                                <dd class="col-6 fw-bold text-primary text-end"
+                                    th:text="${#numbers.formatInteger(hoaDon.soTienTraTruoc, 1, 'COMMA')} + ' đ'">0 đ</dd>
+
+                                <dt class="col-6 text-muted">Kỳ hạn góp:</dt>
+                                <dd class="col-6 fw-bold text-end" th:text="${hoaDon.kyHanTraGop} + ' tháng'">6 tháng</dd>
+
+                                <dt class="col-6 text-muted">Góp hàng tháng:</dt>
+                                <dd class="col-6 fw-bold text-danger text-end"
+                                    th:text="${#numbers.formatInteger(hoaDon.tienGopHangThang, 1, 'COMMA')} + ' đ/tháng'">0 đ</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <!-- Change Payment Method Box -->
+                    <div class="card card-modern">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-credit-card me-2 text-secondary"></i>Đổi hình thức thanh toán</h6>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/hoadon/{id}/payment(id=${hoaDon.mahd})}" method="post">
+                                <select name="hinhThucThanhToan" id="detailPaymentSelect" class="form-select form-select-sm mb-2"
+                                        onchange="toggleDetailInstallment()">
+                                    <option value="Tiền mặt" th:selected="${hoaDon.effectivePaymentMethod == 'Tiền mặt'}">Tiền mặt</option>
+                                    <option value="Chuyển khoản QR" th:selected="${hoaDon.effectivePaymentMethod == 'Chuyển khoản QR'}">Chuyển khoản QR (VietQR)</option>
+                                    <option value="Trả góp" th:selected="${hoaDon.effectivePaymentMethod == 'Trả góp'}">Trả góp</option>
+                                </select>
+                                <div id="detailInstallmentFields" class="row g-2 mb-2"
+                                     th:classappend="${hoaDon.effectivePaymentMethod != 'Trả góp'} ? 'd-none'">
+                                    <div class="col-6">
+                                        <select name="phanTramTraTruoc" class="form-select form-select-sm">
+                                            <option value="30" th:selected="${hoaDon.phanTramTraTruoc == 30}">Trả trước 30%</option>
+                                            <option value="50" th:selected="${hoaDon.phanTramTraTruoc == 50}">Trả trước 50%</option>
+                                            <option value="70" th:selected="${hoaDon.phanTramTraTruoc == 70}">Trả trước 70%</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6">
+                                        <select name="kyHanTraGop" class="form-select form-select-sm">
+                                            <option value="6" th:selected="${hoaDon.kyHanTraGop == 6}">6 tháng</option>
+                                            <option value="12" th:selected="${hoaDon.kyHanTraGop == 12}">12 tháng</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-outline-primary w-100">Cập nhật thanh toán</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card card-modern">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-list-ul text-primary me-2"></i>Chi tiết sản phẩm trong hóa đơn</h6>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Mã ĐT</th>
+                                    <th>Tên điện thoại</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-center" style="width: 170px;">Số lượng</th>
+                                    <th class="text-end">Thành tiền</th>
+                                    <th class="text-center">Xóa</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${hoaDon.dsCTHD == null || hoaDon.dsCTHD.cthd == null || hoaDon.dsCTHD.cthd.isEmpty()}">
+                                    <td colspan="6" class="text-center py-4 text-muted">Không có chi tiết sản phẩm.</td>
+                                </tr>
+                                <tr th:each="ct : ${hoaDon.dsCTHD?.cthd}">
+                                    <td class="fw-bold" th:text="${ct.madienthoai}">DT001</td>
+                                    <td th:text="${phoneNames.getOrDefault(ct.madienthoai, 'N/A')}">Iphone X</td>
+                                    <td class="text-end" th:text="${#numbers.formatInteger(ct.gia, 1, 'COMMA')} + ' đ'">0 đ</td>
+                                    <td class="text-center">
+                                        <form th:action="@{/hoadon/{id}/item/update(id=${hoaDon.mahd})}" method="post"
+                                              class="d-flex gap-1 justify-content-center">
+                                            <input type="hidden" name="maDienThoai" th:value="${ct.madienthoai}">
+                                            <input type="number" name="soLuong" th:value="${ct.sluong}" min="1"
+                                                   class="form-control form-control-sm text-center" style="width: 75px;">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary" title="Cập nhật">
+                                                <i class="bi bi-check"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                    <td class="text-end fw-semibold"
+                                        th:text="${#numbers.formatInteger(ct.gia * ct.sluong, 1, 'COMMA')} + ' đ'">0 đ</td>
+                                    <td class="text-center">
+                                        <form th:action="@{/hoadon/{id}/item/delete(id=${hoaDon.mahd})}" method="post"
+                                              onsubmit="return confirm('Xóa sản phẩm này khỏi hóa đơn?');">
+                                            <input type="hidden" name="maDienThoai" th:value="${ct.madienthoai}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    function toggleDetailInstallment() {
+        const val = document.getElementById('detailPaymentSelect').value;
+        document.getElementById('detailInstallmentFields').classList.toggle('d-none', val !== 'Trả góp');
+    }
+</script>
+</body>
+</html>

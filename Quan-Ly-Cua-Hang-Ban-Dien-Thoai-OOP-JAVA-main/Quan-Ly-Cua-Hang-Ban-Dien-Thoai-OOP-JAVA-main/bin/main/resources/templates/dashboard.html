@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Trang chủ thống kê')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Trang chủ thống kê', 'Tổng quan tình hình kinh doanh, tồn kho và đơn hàng')}"></header>
+
+        <main class="page-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="card stat-card h-100">
+                        <div class="card-body d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="text-muted small fw-semibold">Doanh thu &amp; Lợi nhuận</div>
+                                <div class="fs-5 fw-bold text-success mt-1"
+                                     th:text="${#numbers.formatInteger(completedRevenue, 1, 'COMMA')} + ' đ'">0 đ</div>
+                                <small class="text-primary fw-semibold d-block">
+                                    Lợi nhuận gộp: <span th:text="${#numbers.formatInteger(completedProfit, 1, 'COMMA')} + ' đ'">0 đ</span>
+                                </small>
+                                <small class="text-muted">
+                                    Giá vốn: <span th:text="${#numbers.formatInteger(completedCost, 1, 'COMMA')} + ' đ'">0 đ</span>
+                                </small>
+                            </div>
+                            <div class="stat-icon bg-success bg-opacity-10 text-success">
+                                <i class="bi bi-currency-dollar"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="card stat-card h-100">
+                        <div class="card-body d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="text-muted small fw-semibold">Điện thoại &amp; Tồn kho</div>
+                                <div class="fs-4 fw-bold text-primary mt-1">
+                                    <span th:text="${totalStock}">0</span> <small class="fs-6 fw-normal text-muted">máy</small>
+                                </div>
+                                <small class="text-muted"><span th:text="${totalPhones}">0</span> dòng sản phẩm</small>
+                            </div>
+                            <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                                <i class="bi bi-phone"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="card stat-card h-100">
+                        <div class="card-body d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="text-muted small fw-semibold">Hóa đơn bán hàng</div>
+                                <div class="fs-4 fw-bold text-warning mt-1" th:text="${totalInvoices}">0</div>
+                                <small class="text-muted">Chờ xác nhận: <strong th:text="${countWaiting}">0</strong></small>
+                            </div>
+                            <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                                <i class="bi bi-receipt-cutoff"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="card stat-card h-100">
+                        <div class="card-body d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="text-muted small fw-semibold">Nhân sự &amp; Khách hàng</div>
+                                <div class="fs-4 fw-bold text-info mt-1">
+                                    <span th:text="${totalEmployees}">0</span> NV / <span th:text="${totalCustomers}">0</span> KH
+                                </div>
+                                <small class="text-muted">
+                                    Phiếu nhập: <span th:text="${totalImports}">0</span> | Xuất: <span th:text="${totalExports}">0</span>
+                                </small>
+                            </div>
+                            <div class="stat-icon bg-info bg-opacity-10 text-info">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts & Status Summary -->
+            <div class="row g-3 mb-4">
+                <div class="col-lg-7">
+                    <div class="card card-modern h-100">
+                        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Doanh thu theo hãng điện thoại</h6>
+                            <a th:href="@{/dienthoai}" class="btn btn-sm btn-outline-primary">Xem sản phẩm</a>
+                        </div>
+                        <div class="card-body">
+                            <div th:each="entry : ${brandRevenue}" class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="fw-semibold" th:text="${entry.key}">Apple</span>
+                                    <span class="fw-bold text-dark"
+                                          th:text="${#numbers.formatInteger(entry.value, 1, 'COMMA')} + ' đ'">0 đ</span>
+                                </div>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar"
+                                         th:classappend="${entry.key == 'Apple'} ? 'bg-primary' : (${entry.key == 'Samsung'} ? 'bg-info' : (${entry.key == 'Oppo'} ? 'bg-success' : 'bg-warning'))"
+                                         role="progressbar"
+                                         th:style="'width: ' + ${(entry.value * 100) / maxBrandRevenue} + '%'"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card card-modern h-100">
+                        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-pie-chart-fill text-success me-2"></i>Trạng thái đơn hàng &amp; Kho</h6>
+                            <a th:href="@{/kho}" class="btn btn-sm btn-outline-secondary">Kho hàng</a>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <span><i class="bi bi-hourglass-split text-primary me-2"></i>Đang chờ xác nhận</span>
+                                    <span class="badge bg-primary rounded-pill" th:text="${countWaiting}">0</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <span><i class="bi bi-check2-circle text-info me-2"></i>Đã xác nhận (Chờ xuất)</span>
+                                    <span class="badge bg-info text-dark rounded-pill" th:text="${countConfirmed}">0</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <span><i class="bi bi-truck text-warning me-2"></i>Đã xuất kho</span>
+                                    <span class="badge bg-warning text-dark rounded-pill" th:text="${countExported}">0</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <span><i class="bi bi-bag-check-fill text-success me-2"></i>Đã nhận hàng</span>
+                                    <span class="badge bg-success rounded-pill" th:text="${countReceived}">0</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <span><i class="bi bi-building text-secondary me-2"></i>Đối tác (NSX / NCC)</span>
+                                    <span class="badge bg-secondary rounded-pill" th:text="${totalNSX} + ' / ' + ${totalNCC}">0</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tables -->
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="card card-modern">
+                        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history text-primary me-2"></i>Hóa đơn gần đây</h6>
+                            <a th:href="@{/hoadon}" class="btn btn-sm btn-primary">Quản lý hóa đơn</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Mã HĐ</th>
+                                    <th>Khách hàng</th>
+                                    <th>Ngày</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="hd : ${recentInvoices}">
+                                    <td><a th:href="@{/hoadon/{id}(id=${hd.mahd})}" class="fw-bold text-decoration-none" th:text="${hd.mahd}">HD001</a></td>
+                                    <td th:text="${hd.makh}">minh</td>
+                                    <td th:text="${hd.timexuat}">12/12/2020</td>
+                                    <td class="fw-semibold" th:text="${#numbers.formatInteger(hd.tongtien, 1, 'COMMA')} + ' đ'">0 đ</td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${hd.tinhTrang == 'Da nhan hang'} ? 'bg-success' : (${hd.tinhTrang == 'Da xuat kho'} ? 'bg-warning text-dark' : (${hd.tinhTrang == 'Da xac nhan'} ? 'bg-info text-dark' : 'bg-primary'))"
+                                              th:text="${hd.tinhTrang}">Status</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card card-modern">
+                        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-exclamation-circle text-warning me-2"></i>Tồn kho thấp nhất</h6>
+                            <a th:href="@{/kho?tab=nhap}" class="btn btn-sm btn-outline-success">Nhập kho</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Tên điện thoại</th>
+                                    <th>Hãng</th>
+                                    <th class="text-end">Tồn kho</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="dt : ${lowStockPhones}">
+                                    <td class="fw-semibold" th:text="${dt.maDienThoai}">DT001</td>
+                                    <td th:text="${dt.tenDienThoai}">Iphone X</td>
+                                    <td th:text="${dt.loaiHang}">Apple</td>
+                                    <td class="text-end">
+                                        <span class="badge"
+                                              th:classappend="${dt.soLuong < 30} ? 'bg-danger' : (${dt.soLuong < 100} ? 'bg-warning text-dark' : 'bg-success')"
+                                              th:text="${dt.soLuong}">0</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

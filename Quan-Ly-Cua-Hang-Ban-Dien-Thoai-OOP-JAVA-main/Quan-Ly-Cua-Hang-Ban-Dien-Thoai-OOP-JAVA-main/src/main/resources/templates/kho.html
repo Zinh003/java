@@ -203,8 +203,8 @@
                             <div class="col-md-5">
                                 <select name="maDienThoai" class="form-select import-phone-select" onchange="syncImportPrice(this)" required>
                                     <option th:each="dt : ${phones}" th:value="${dt.maDienThoai}"
-                                            th:data-price="${dt.giathanh}"
-                                            th:text="${dt.maDienThoai} + ' - ' + ${dt.tenDienThoai} + ' (Tồn: ' + ${dt.soLuong} + ')'"></option>
+                                            th:data-price="${dt.effectiveGiaNhap}"
+                                            th:text="${dt.maDienThoai} + ' - ' + ${dt.tenDienThoai} + ' (Giá nhập: ' + ${#numbers.formatInteger(dt.effectiveGiaNhap, 1, 'COMMA')} + 'đ, Tồn: ' + ${dt.soLuong} + ')'"></option>
                                 </select>
                             </div>
                             <div class="col-md-3">

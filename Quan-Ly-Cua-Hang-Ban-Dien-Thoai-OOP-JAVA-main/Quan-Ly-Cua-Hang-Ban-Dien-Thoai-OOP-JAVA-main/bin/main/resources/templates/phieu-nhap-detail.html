@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chi tiết Phiếu nhập')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Chi tiết Phiếu nhập ' + ${phieuNhap.IDPhieu}, 'Thông tin lô hàng nhập kho từ nhà cung cấp')}"></header>
+
+        <main class="page-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="mb-3">
+                <a th:href="@{/kho?tab=nhap}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách nhập kho
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card card-modern">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold">Thông tin phiếu nhập</h6>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-5 text-muted">Mã phiếu:</dt>
+                                <dd class="col-7 fw-bold" th:text="${phieuNhap.IDPhieu}">PN001</dd>
+
+                                <dt class="col-5 text-muted">Ngày nhập:</dt>
+                                <dd class="col-7" th:text="${phieuNhap.date}">23/8/2020</dd>
+
+                                <dt class="col-5 text-muted">NV thủ kho:</dt>
+                                <dd class="col-7" th:text="${phieuNhap.IDNhanVien}">vu</dd>
+
+                                <dt class="col-5 text-muted">Nhà cung cấp:</dt>
+                                <dd class="col-7">
+                                    <span class="fw-semibold" th:text="${phieuNhap.IDNhaCungCap}">NCC001</span>
+                                    <div class="small text-muted" th:if="${nhaCungCap != null}" th:text="${nhaCungCap.ten}"></div>
+                                </dd>
+
+                                <dt class="col-5 text-muted">Tổng tiền:</dt>
+                                <dd class="col-7 fs-5 fw-bold text-success"
+                                    th:text="${#numbers.formatInteger(phieuNhap.sumMoney, 1, 'COMMA')} + ' đ'">0 đ</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card card-modern">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold">Chi tiết điện thoại nhập</h6>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Mã ĐT</th>
+                                    <th>Tên điện thoại</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="ct : ${phieuNhap.dsChiTietPhieu?.chiTietList}">
+                                    <td class="fw-bold" th:text="${ct.IDDienThoai}">DT001</td>
+                                    <td th:text="${phoneNames.getOrDefault(ct.IDDienThoai, 'N/A')}">Iphone X</td>
+                                    <td class="text-center" th:text="${ct.soLuong}">5</td>
+                                    <td class="text-end" th:text="${#numbers.formatInteger(ct.donGia, 1, 'COMMA')} + ' đ'">0 đ</td>
+                                    <td class="text-end fw-semibold"
+                                        th:text="${#numbers.formatInteger(ct.donGia * ct.soLuong, 1, 'COMMA')} + ' đ'">0 đ</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

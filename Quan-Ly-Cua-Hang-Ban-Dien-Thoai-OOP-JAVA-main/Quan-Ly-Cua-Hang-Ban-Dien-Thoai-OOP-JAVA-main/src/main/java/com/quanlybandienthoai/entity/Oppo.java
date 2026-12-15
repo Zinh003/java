@@ -8,11 +8,13 @@ public class Oppo extends DienThoai implements Serializable {
     public Oppo() {
         super();
         this.heDieuHanh = "ANDROID";
+        this.loaiSanPham = LOAI_DIEN_THOAI;
     }
 
     public Oppo(String maDienThoai, String tenDienThoai, String maNSX, String color,
                 int giathanh, String theHe, String maNhaCungCap, int soLuong) {
         super(maDienThoai, tenDienThoai, maNSX, color, giathanh, theHe, maNhaCungCap, soLuong);
         this.heDieuHanh = "ANDROID";
+        this.loaiSanPham = LOAI_DIEN_THOAI;
     }
 }

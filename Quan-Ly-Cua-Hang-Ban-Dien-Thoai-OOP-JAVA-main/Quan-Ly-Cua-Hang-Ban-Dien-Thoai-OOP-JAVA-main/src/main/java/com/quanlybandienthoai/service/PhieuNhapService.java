@@ -37,9 +37,31 @@ public class PhieuNhapService {
         if (data != null && data.dsPhieuNhap != null) {
             dsPhieuNhap.addAll(data.dsPhieuNhap);
             this.count = Math.max(data.count, dsPhieuNhap.size());
+            if (normalizeLegacyAmounts()) {
+                save();
+            }
         } else {
             save();
         }
+    }
+
+    private boolean normalizeLegacyAmounts() {
+        boolean changed = false;
+        for (PhieuNhap pn : dsPhieuNhap) {
+            if (pn.getDsChiTietPhieu() != null) {
+                for (ChiTietPhieu ct : pn.getDsChiTietPhieu().getChiTietList()) {
+                    if (ct.getDonGia() > 0 && ct.getDonGia() < 100_000) {
+                        ct.setDonGia(ct.getDonGia() * 820);
+                        changed = true;
+                    }
+                }
+                if (pn.getSumMoney() > 0 && pn.getSumMoney() < 100_000) {
+                    pn.setSumMoney(pn.getDsChiTietPhieu().tinhTongTien());
+                    changed = true;
+                }
+            }
+        }
+        return changed;
     }
 
     public synchronized String nextId() {
@@ -85,7 +107,7 @@ public class PhieuNhapService {
             if (dt == null) {
                 throw new IllegalArgumentException("Khong tim thay dien thoai: " + item.getIDDienThoai());
             }
-            int donGia = item.getDonGia() > 0 ? item.getDonGia() : dt.getGiathanh();
+            int donGia = item.getDonGia() > 0 ? item.getDonGia() : dt.getEffectiveGiaNhap();
             ChiTietPhieu existing = dsChiTiet.search(item.getIDDienThoai());
             if (existing != null) {
                 existing.setSoLuong(existing.getSoLuong() + item.getSoLuong());

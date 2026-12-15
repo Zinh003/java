@@ -70,7 +70,10 @@ public class HomeController {
         model.addAttribute("totalStock", dienThoaiService.getTotalStock());
         model.addAttribute("totalInvoices", allInvoices.size());
         model.addAttribute("completedRevenue", hoaDonService.getTotalRevenueCompleted());
+        model.addAttribute("completedCost", hoaDonService.getTotalCostCompleted());
+        model.addAttribute("completedProfit", hoaDonService.getEstimatedProfitCompleted());
         model.addAttribute("totalOrderValue", hoaDonService.getTotalRevenueAllActive());
+        model.addAttribute("totalOrderProfit", hoaDonService.getEstimatedProfitAll());
         model.addAttribute("totalCustomers", nguoiService.findAllKhachHang().size());
         model.addAttribute("totalEmployees", nguoiService.findAllNhanVien().size());
         model.addAttribute("totalImports", phieuNhapService.findAll().size());

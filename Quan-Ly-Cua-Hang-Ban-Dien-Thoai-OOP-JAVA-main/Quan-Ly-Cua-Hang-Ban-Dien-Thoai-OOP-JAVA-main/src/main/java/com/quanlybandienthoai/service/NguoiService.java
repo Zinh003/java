@@ -134,8 +134,8 @@ public class NguoiService {
     }
 
     public synchronized void updateNguoi(String id, String hoTen, String diaChi, String sdt,
-                                         String ngaySinh, String gioiTinh, String cmnd,
-                                         String password, Integer mucLuong) {
+                                        String ngaySinh, String gioiTinh, String cmnd,
+                                        String password, Integer mucLuong) {
         Nguoi nguoi = findById(id);
         if (nguoi == null) {
             throw new IllegalArgumentException("Khong tim thay tai khoan: " + id);

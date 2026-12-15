@@ -7,7 +7,9 @@ import com.quanlybandienthoai.entity.KhachHang;
 import com.quanlybandienthoai.entity.Nguoi;
 import com.quanlybandienthoai.service.DienThoaiService;
 import com.quanlybandienthoai.service.HoaDonService;
+import com.quanlybandienthoai.service.KhuyenMaiService;
 import com.quanlybandienthoai.service.NguoiService;
+import com.quanlybandienthoai.service.ThuCuService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -31,13 +33,19 @@ public class HoaDonController {
     private final HoaDonService hoaDonService;
     private final DienThoaiService dienThoaiService;
     private final NguoiService nguoiService;
+    private final KhuyenMaiService khuyenMaiService;
+    private final ThuCuService thuCuService;
 
     public HoaDonController(HoaDonService hoaDonService,
                             DienThoaiService dienThoaiService,
-                            NguoiService nguoiService) {
+                            NguoiService nguoiService,
+                            KhuyenMaiService khuyenMaiService,
+                            ThuCuService thuCuService) {
         this.hoaDonService = hoaDonService;
         this.dienThoaiService = dienThoaiService;
         this.nguoiService = nguoiService;
+        this.khuyenMaiService = khuyenMaiService;
+        this.thuCuService = thuCuService;
     }
 
     @GetMapping
@@ -63,6 +71,8 @@ public class HoaDonController {
                 : nguoiService.findAllKhachHang());
         model.addAttribute("salesStaff", nguoiService.findNhanVienByRole("NhanVienBanHang"));
         model.addAttribute("phones", dienThoaiService.findAll());
+        model.addAttribute("activePromos", khuyenMaiService.findActive());
+        model.addAttribute("availableTradeIns", thuCuService.findAvailableForTradeIn());
         model.addAttribute("completedRevenue", hoaDonService.getTotalRevenueCompleted());
         return "hoadon";
     }
@@ -98,6 +108,11 @@ public class HoaDonController {
     @PostMapping("/create")
     public String create(@RequestParam String makh,
                          @RequestParam(required = false) String manv,
+                         @RequestParam(required = false) String maGiamGia,
+                         @RequestParam(required = false) String maThuCu,
+                         @RequestParam(defaultValue = "Tiền mặt") String hinhThucThanhToan,
+                         @RequestParam(required = false) Integer phanTramTraTruoc,
+                         @RequestParam(required = false) Integer kyHanTraGop,
                          @RequestParam("maDienThoai") List<String> maDienThoais,
                          @RequestParam("soLuong") List<Integer> soLuongs,
                          RedirectAttributes redirectAttributes) {
@@ -111,13 +126,30 @@ public class HoaDonController {
                     items.add(new ChiTietHoaDon(ma, sl, 0));
                 }
             }
-            HoaDon hd = hoaDonService.createHoaDon(makh, manv, items);
+            HoaDon hd = hoaDonService.createHoaDon(
+                    makh, manv, items, maGiamGia, maThuCu,
+                    hinhThucThanhToan, phanTramTraTruoc, kyHanTraGop);
             redirectAttributes.addFlashAttribute("success", "Đã tạo hóa đơn " + hd.getMahd() + " thành công!");
             return "redirect:/hoadon/" + hd.getMahd();
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Tạo hóa đơn thất bại: " + e.getMessage());
             return "redirect:/hoadon";
         }
+    }
+
+    @PostMapping("/{mahd}/payment")
+    public String updatePayment(@PathVariable String mahd,
+                                @RequestParam String hinhThucThanhToan,
+                                @RequestParam(required = false) Integer phanTramTraTruoc,
+                                @RequestParam(required = false) Integer kyHanTraGop,
+                                RedirectAttributes redirectAttributes) {
+        try {
+            hoaDonService.updatePaymentMethod(mahd, hinhThucThanhToan, phanTramTraTruoc, kyHanTraGop);
+            redirectAttributes.addFlashAttribute("success", "Đã cập nhật hình thức thanh toán: " + hinhThucThanhToan);
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/hoadon/" + mahd;
     }
 
     @PostMapping("/{mahd}/confirm")

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý Bảo hành')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Quản lý Bảo hành', 'Tra cứu bảo hành theo mã hóa đơn / SĐT khách, tiếp nhận và cập nhật trạng thái sửa chữa')}"></header>
+
+        <main class="page-body">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- KPI Summary -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3">
+                    <div class="card stat-card h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-muted small fw-semibold">Tổng phiếu bảo hành</div>
+                                <div class="fs-4 fw-bold text-primary mt-1" th:text="${totalCount}">0</div>
+                            </div>
+                            <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-shield-check"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="card stat-card h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-muted small fw-semibold">Đang sửa</div>
+                                <div class="fs-4 fw-bold text-warning mt-1" th:text="${repairingCount}">0</div>
+                            </div>
+                            <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-tools"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="card stat-card h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-muted small fw-semibold">Đã xong</div>
+                                <div class="fs-4 fw-bold text-info mt-1" th:text="${doneCount}">0</div>
+                            </div>
+                            <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-check2-circle"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="card stat-card h-100">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-muted small fw-semibold">Đã trả khách</div>
+                                <div class="fs-4 fw-bold text-success mt-1" th:text="${returnedCount}">0</div>
+                            </div>
+                            <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-person-check-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lookup & Action Bar -->
+            <div class="card card-modern mb-4">
+                <div class="card-body">
+                    <form th:action="@{/baohanh}" method="get" class="row g-2 align-items-center">
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                                       placeholder="Tra cứu theo mã hóa đơn, SĐT khách, mã phiếu, tên máy...">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="trangThai" class="form-select">
+                                <option value="">-- Tất cả trạng thái --</option>
+                                <option value="Đang sửa" th:selected="${trangThai == 'Đang sửa'}">Đang sửa</option>
+                                <option value="Đã xong" th:selected="${trangThai == 'Đã xong'}">Đã xong</option>
+                                <option value="Đã trả khách" th:selected="${trangThai == 'Đã trả khách'}">Đã trả khách</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex gap-2 justify-content-md-end">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Tra cứu</button>
+                            <a th:href="@{/baohanh}" class="btn btn-outline-secondary">Đặt lại</a>
+                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#createWarrantyModal">
+                                <i class="bi bi-plus-lg me-1"></i>Tiếp nhận máy
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Warranty Table -->
+            <div class="card card-modern">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="bi bi-wrench-adjustable-circle text-primary me-2"></i>Danh sách phiếu bảo hành
+                        <span class="badge bg-primary ms-2" th:text="${warranties.size()}">0</span>
+                    </h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>Mã BH</th>
+                            <th>Hóa đơn</th>
+                            <th>Khách hàng &amp; SĐT</th>
+                            <th>Điện thoại</th>
+                            <th>Lỗi tiếp nhận / Ghi chú</th>
+                            <th>Ngày nhận / Trả</th>
+                            <th>Trạng thái</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${warranties.isEmpty()}">
+                            <td colspan="8" class="text-center py-4 text-muted">Không tìm thấy phiếu bảo hành nào phù hợp.</td>
+                        </tr>
+                        <tr th:each="bh : ${warranties}">
+                            <td class="fw-bold text-primary" th:text="${bh.maPhieuBH}">BH001</td>
+                            <td>
+                                <a th:href="@{/hoadon/{id}(id=${bh.maHoaDon})}" class="badge bg-light text-primary border text-decoration-none"
+                                   th:text="${bh.maHoaDon}">HD001</a>
+                            </td>
+                            <td>
+                                <div class="fw-semibold" th:text="${bh.tenKhachHang}">Ly Minh</div>
+                                <small class="text-muted"><i class="bi bi-telephone me-1"></i><span th:text="${bh.sdtKhachHang}">091234</span></small>
+                            </td>
+                            <td>
+                                <div class="fw-semibold" th:text="${bh.tenDienThoai}">Iphone X</div>
+                                <small class="text-muted" th:text="${bh.maDienThoai}">DT001</small>
+                            </td>
+                            <td style="max-width: 260px;">
+                                <div class="small fw-semibold text-dark" th:text="${bh.lyDoLoi}">Lỗi pin</div>
+                                <div class="small text-muted" th:if="${bh.ghiChuKyThuat != null && !bh.ghiChuKyThuat.isEmpty()}"
+                                     th:text="'KT: ' + ${bh.ghiChuKyThuat}"></div>
+                            </td>
+                            <td class="small">
+                                <div>Nhận: <span th:text="${bh.ngayTiepNhan}">15/12/2026</span></div>
+                                <div th:if="${bh.ngayTraKhach != null && !bh.ngayTraKhach.isEmpty()}" class="text-success">
+                                    Trả: <span th:text="${bh.ngayTraKhach}">15/12/2026</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${bh.trangThai == 'Đã trả khách'} ? 'bg-success' : (${bh.trangThai == 'Đã xong'} ? 'bg-info text-dark' : 'bg-warning text-dark')"
+                                      th:text="${bh.trangThai}">Đang sửa</span>
+                            </td>
+                            <td class="text-center text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                        data-bs-toggle="modal" data-bs-target="#updateWarrantyModal"
+                                        th:data-ma="${bh.maPhieuBH}"
+                                        th:data-status="${bh.trangThai}"
+                                        th:data-note="${bh.ghiChuKyThuat}"
+                                        onclick="fillUpdateWarrantyModal(this)">
+                                    <i class="bi bi-arrow-repeat me-1"></i>Cập nhật
+                                </button>
+                                <form th:action="@{/baohanh/delete}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xác nhận xóa phiếu bảo hành này?');">
+                                    <input type="hidden" name="maPhieuBH" th:value="${bh.maPhieuBH}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal Tiếp nhận máy bảo hành -->
+<div class="modal fade" id="createWarrantyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form th:action="@{/baohanh/create}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-shield-plus text-success me-2"></i>Tiếp nhận máy bảo hành</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Mã hóa đơn mua hàng</label>
+                            <select name="maHoaDon" id="bhInvoiceSelect" class="form-select" onchange="onWarrantyInvoiceChange()" required>
+                                <option value="">-- Chọn hóa đơn --</option>
+                                <option th:each="hd : ${invoices}" th:value="${hd.mahd}"
+                                        th:data-sdt="${invoicePhoneMap.getOrDefault(hd.mahd, '')}"
+                                        th:data-device="${invoiceFirstDeviceMap.getOrDefault(hd.mahd, '')}"
+                                        th:text="${hd.mahd} + ' - KH: ' + ${hd.makh} + ' (' + ${hd.timexuat} + ')'"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Số điện thoại khách hàng</label>
+                            <input type="text" name="sdtKhachHang" id="bhCustomerPhone" class="form-control"
+                                   placeholder="Tự điền theo hóa đơn hoặc nhập SĐT" required>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label fw-semibold">Điện thoại bảo hành</label>
+                            <select name="maDienThoai" id="bhPhoneSelect" class="form-select" required>
+                                <option th:each="dt : ${phones}" th:value="${dt.maDienThoai}"
+                                        th:text="${dt.maDienThoai} + ' - ' + ${dt.tenDienThoai} + ' (' + ${dt.loaiHang} + ')'"></option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Tình trạng / Lý do lỗi tiếp nhận</label>
+                            <textarea name="lyDoLoi" rows="2" class="form-control"
+                                      placeholder="Ví dụ: Màn hình sọc, pin tụt nhanh, không nhận sạc..." required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Ghi chú kỹ thuật ban đầu</label>
+                            <input type="text" name="ghiChuKyThuat" class="form-control"
+                                   placeholder="Ví dụ: Đã kiểm tra ngoại quan, giữ máy 2 ngày...">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success">Tạo phiếu bảo hành</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Cập nhật trạng thái bảo hành -->
+<div class="modal fade" id="updateWarrantyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form th:action="@{/baohanh/status}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-arrow-repeat text-primary me-2"></i>Cập nhật trạng thái bảo hành</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="maPhieuBH" id="updateBhId">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Trạng thái xử lý</label>
+                        <select name="trangThai" id="updateBhStatus" class="form-select" required>
+                            <option value="Đang sửa">Đang sửa</option>
+                            <option value="Đã xong">Đã xong</option>
+                            <option value="Đã trả khách">Đã trả khách</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Ghi chú kỹ thuật</label>
+                        <textarea name="ghiChuKyThuat" id="updateBhNote" rows="3" class="form-control"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    function onWarrantyInvoiceChange() {
+        const sel = document.getElementById('bhInvoiceSelect');
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt) return;
+        const sdt = opt.dataset.sdt || '';
+        const device = opt.dataset.device || '';
+        document.getElementById('bhCustomerPhone').value = sdt;
+        if (device) {
+            document.getElementById('bhPhoneSelect').value = device;
+        }
+    }
+
+    function fillUpdateWarrantyModal(btn) {
+        document.getElementById('updateBhId').value = btn.dataset.ma;
+        document.getElementById('updateBhStatus').value = btn.dataset.status;
+        document.getElementById('updateBhNote').value = btn.dataset.note || '';
+    }
+</script>
+</body>
+</html>

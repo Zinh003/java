@@ -2,6 +2,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "QuanLyBanDienThoaiApplication",
+            "request": "launch",
+            "mainClass": "main.java.com.quanlybandienthoai.QuanLyBanDienThoaiApplication",
+            "projectName": "Nhom21_Quan-Ly-Cua-Hang-Ban-Dien-Thoai-OOP-JAVA-main"
+        },
+        {
+            "type": "java",
             "name": "StudentManagementApplication",
             "request": "launch",
             "mainClass": "com.example.studentmanagement.StudentManagementApplication",

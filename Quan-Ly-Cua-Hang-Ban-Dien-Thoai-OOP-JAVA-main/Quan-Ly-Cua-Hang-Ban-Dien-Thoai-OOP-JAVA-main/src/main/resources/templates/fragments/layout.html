@@ -27,10 +27,13 @@
         </a>
 
         <div class="sidebar-section-title mt-2">Kinh doanh &amp; Kho</div>
+        <a th:href="@{/shop}" class="sidebar-link" th:classappend="${activePage == 'shop'} ? 'active'">
+            <span><i class="bi bi-shop"></i>Cửa hàng Online</span>
+        </a>
         <a th:href="@{/dienthoai}" class="sidebar-link" th:classappend="${activePage == 'dienthoai'} ? 'active'">
             <span>
                 <i class="bi bi-smartphone"></i>
-                <span th:text="${isAdmin or isWarehouse} ? 'Điện thoại' : 'Tra cứu điện thoại'">Điện thoại</span>
+                <span th:text="${isAdmin or isWarehouse} ? 'Điện thoại &amp; Laptop' : 'Tra cứu sản phẩm'">Điện thoại &amp; Laptop</span>
             </span>
         </a>
         <a th:if="${isAdmin or isSales or isCustomer}" th:href="@{/hoadon}" class="sidebar-link"
@@ -38,6 +41,20 @@
             <span><i class="bi bi-receipt"></i>Bán hàng / Hóa đơn</span>
             <span class="badge rounded-pill bg-warning text-dark" th:if="${pendingInvoiceCount > 0 and (isAdmin or isSales)}"
                   th:text="${pendingInvoiceCount}">0</span>
+        </a>
+        <a th:if="${isAdmin or isSales}" th:href="@{/baohanh}" class="sidebar-link"
+           th:classappend="${activePage == 'baohanh'} ? 'active'">
+            <span><i class="bi bi-shield-check"></i>Bảo hành</span>
+            <span class="badge rounded-pill bg-warning text-dark" th:if="${repairingWarrantyCount > 0}"
+                  th:text="${repairingWarrantyCount}">0</span>
+        </a>
+        <a th:if="${isAdmin or isSales}" th:href="@{/thucu}" class="sidebar-link"
+           th:classappend="${activePage == 'thucu'} ? 'active'">
+            <span><i class="bi bi-phone-flip"></i>Thu cũ đổi mới</span>
+        </a>
+        <a th:if="${isAdmin}" th:href="@{/khuyenmai}" class="sidebar-link"
+           th:classappend="${activePage == 'khuyenmai'} ? 'active'">
+            <span><i class="bi bi-ticket-perforated"></i>Mã giảm giá</span>
         </a>
         <a th:if="${isAdmin or isWarehouse}" th:href="@{/kho}" class="sidebar-link"
            th:classappend="${activePage == 'kho'} ? 'active'">

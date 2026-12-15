@@ -1,10 +1,12 @@
 package com.quanlybandienthoai.controller;
 
+import com.quanlybandienthoai.entity.BaoHanh;
 import com.quanlybandienthoai.entity.KhachHang;
 import com.quanlybandienthoai.entity.Nguoi;
 import com.quanlybandienthoai.entity.NhanVienBanHang;
 import com.quanlybandienthoai.entity.NhanVienThuKho;
 import com.quanlybandienthoai.entity.QuanLy;
+import com.quanlybandienthoai.service.BaoHanhService;
 import com.quanlybandienthoai.service.HoaDonService;
 import com.quanlybandienthoai.service.NguoiService;
 import com.quanlybandienthoai.service.PhieuXuatService;
@@ -20,13 +22,16 @@ public class GlobalModelAdvice {
     private final NguoiService nguoiService;
     private final HoaDonService hoaDonService;
     private final PhieuXuatService phieuXuatService;
+    private final BaoHanhService baoHanhService;
 
     public GlobalModelAdvice(NguoiService nguoiService,
                              HoaDonService hoaDonService,
-                             PhieuXuatService phieuXuatService) {
+                             PhieuXuatService phieuXuatService,
+                             BaoHanhService baoHanhService) {
         this.nguoiService = nguoiService;
         this.hoaDonService = hoaDonService;
         this.phieuXuatService = phieuXuatService;
+        this.baoHanhService = baoHanhService;
     }
 
     @ModelAttribute("currentUser")
@@ -66,5 +71,10 @@ public class GlobalModelAdvice {
     @ModelAttribute("pendingExportCount")
     public long pendingExportCount() {
         return phieuXuatService.countPending();
+    }
+
+    @ModelAttribute("repairingWarrantyCount")
+    public long repairingWarrantyCount() {
+        return baoHanhService.countByStatus(BaoHanh.TRANG_THAI_DANG_SUA);
     }
 }

@@ -1,7 +1,9 @@
 package com.quanlybandienthoai.service;
 
+import com.quanlybandienthoai.entity.BaoHanh;
 import com.quanlybandienthoai.entity.DienThoai;
 import com.quanlybandienthoai.entity.HoaDon;
+import com.quanlybandienthoai.entity.KhuyenMai;
 import com.quanlybandienthoai.entity.Nguoi;
 import com.quanlybandienthoai.entity.NhaCungCap;
 import com.quanlybandienthoai.entity.NhaSX;
@@ -59,5 +61,16 @@ final class DbData {
         private static final long serialVersionUID = -5869079490841048880L;
         ArrayList<PhieuXuat> dsPhieuXuat = new ArrayList<>();
         int count = 0;
+    }
+
+    static class DSBaoHanhData implements Serializable {
+        private static final long serialVersionUID = 1L;
+        ArrayList<BaoHanh> dsBaoHanh = new ArrayList<>();
+        int count = 0;
+    }
+
+    static class DSKhuyenMaiData implements Serializable {
+        private static final long serialVersionUID = 1L;
+        ArrayList<KhuyenMai> dsKhuyenMai = new ArrayList<>();
     }
 }

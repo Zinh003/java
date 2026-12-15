@@ -80,7 +80,7 @@ public class AuthInterceptor implements HandlerInterceptor {
     }
 
     private boolean isAllowedForSales(String path, HttpServletRequest request) {
-        if (path.startsWith("/hoadon")) {
+        if (path.startsWith("/hoadon") || path.startsWith("/baohanh") || path.startsWith("/thucu")) {
             return true;
         }
         // Chi duoc tra cuu dien thoai (GET /dienthoai), khong duoc them/sua/xoa

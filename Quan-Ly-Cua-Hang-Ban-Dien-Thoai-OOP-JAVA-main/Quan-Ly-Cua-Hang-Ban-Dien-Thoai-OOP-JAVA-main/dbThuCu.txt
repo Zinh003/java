@@ -1,0 +1,3 @@
+# maThuCu|tenMay|ngoaiHinh|phanTramPin|giaThuMua|trangThai|maHoaDonApDung|ngayThuMua|ghiChu
+TC001|iPhone 12 Pro|99%|88|4500000|Chờ áp dụng||15/12/2026|Máy zin nguyên bản
+TC002|Samsung Galaxy S21|Trầy xước|82|3200000|Trong kho máy cũ|HD001|12/12/2026|Trầy nhẹ viền

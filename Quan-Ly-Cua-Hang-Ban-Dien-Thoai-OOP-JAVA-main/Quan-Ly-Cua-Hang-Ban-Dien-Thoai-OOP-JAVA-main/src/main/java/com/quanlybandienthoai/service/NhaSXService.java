@@ -32,15 +32,36 @@ public class NhaSXService {
             this.count = Math.max(data.count, listNSX.size());
         } else {
             seedDefaultData();
+        }
+        if (ensureExtraManufacturers()) {
             save();
         }
     }
 
     private void seedDefaultData() {
-        listNSX.add(new NhaSX(nextId(), "Apple", "58495", "ABC", "Apple@email"));
-        listNSX.add(new NhaSX(nextId(), "SamSung", "234", "EFG", "SamSung@email"));
-        listNSX.add(new NhaSX(nextId(), "Oppo", "32423", "TIYM", "Oppo@email"));
-        listNSX.add(new NhaSX(nextId(), "Nokia", "7656", "TEMK", "Nokia@email"));
+        listNSX.add(new NhaSX(nextId(), "Apple", "58495", "Cupertino", "Apple@email"));
+        listNSX.add(new NhaSX(nextId(), "SamSung", "234", "Seoul", "SamSung@email"));
+        listNSX.add(new NhaSX(nextId(), "Oppo", "32423", "Shenzhen", "Oppo@email"));
+        listNSX.add(new NhaSX(nextId(), "Nokia", "7656", "Espoo", "Nokia@email"));
+    }
+
+    private boolean ensureExtraManufacturers() {
+        boolean changed = false;
+        String[][] extras = {
+                {"Xiaomi", "19001122", "Beijing", "Xiaomi@email"},
+                {"Dell", "19002233", "Texas", "Dell@email"},
+                {"Asus", "19003344", "Taipei", "Asus@email"},
+                {"Lenovo", "19004455", "Beijing", "Lenovo@email"},
+                {"HP", "19005566", "California", "HP@email"}
+        };
+        for (String[] row : extras) {
+            boolean exists = listNSX.stream().anyMatch(n -> row[0].equalsIgnoreCase(n.getTenNSX()));
+            if (!exists) {
+                listNSX.add(new NhaSX(nextId(), row[0], row[1], row[2], row[3]));
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     public synchronized String nextId() {

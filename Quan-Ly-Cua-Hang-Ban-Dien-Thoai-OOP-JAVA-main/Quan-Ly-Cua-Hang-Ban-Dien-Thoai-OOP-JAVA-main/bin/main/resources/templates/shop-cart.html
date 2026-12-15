@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Giỏ hàng &amp; Đặt hàng')}"></head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark shadow-sm sticky-top" style="background: linear-gradient(90deg, #0f172a, #1e293b);">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" th:href="@{/shop}">
+            <span class="rounded-3 px-2 py-1 text-white" style="background: linear-gradient(135deg, #4f46e5, #06b6d4);">
+                <i class="bi bi-phone-fill"></i>
+            </span>
+            <span>PhoneShop Online</span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a th:href="@{/shop}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Tiếp tục mua sắm
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="row g-4">
+        <!-- Cart Items -->
+        <div class="col-lg-8">
+            <div class="card card-modern">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-cart3 text-primary me-2"></i>Giỏ hàng của bạn</h5>
+                    <span class="badge bg-primary rounded-pill" th:text="${cartCount} + ' sản phẩm'">0</span>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${cartItems.isEmpty()}" class="text-center py-5">
+                        <i class="bi bi-cart-x display-4 text-muted"></i>
+                        <p class="text-muted mt-2 mb-3">Giỏ hàng của bạn đang trống.</p>
+                        <a th:href="@{/shop}" class="btn btn-primary">
+                            <i class="bi bi-bag me-1"></i>Mua sắm ngay
+                        </a>
+                    </div>
+
+                    <div class="table-responsive" th:if="${!cartItems.isEmpty()}">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th class="text-end">Đơn giá</th>
+                                <th class="text-center">Số lượng</th>
+                                <th class="text-end">Thành tiền</th>
+                                <th class="text-center">Xóa</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${cartItems}">
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img th:src="${item.dienThoai.effectiveImageUrl}"
+                                             th:data-fallback="${item.dienThoai.fallbackImageUrl}"
+                                             onerror="this.onerror=null; this.src=this.dataset.fallback;"
+                                             style="width: 52px; height: 52px; object-fit: contain;" class="rounded border bg-white p-1">
+                                        <div>
+                                            <div class="fw-bold" th:text="${item.dienThoai.tenDienThoai}">Iphone X</div>
+                                            <small class="text-muted"
+                                                   th:text="${item.dienThoai.loaiHang} + ' • Tồn kho: ' + ${item.dienThoai.soLuong}"></small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-end"
+                                    th:text="${#numbers.formatInteger(item.dienThoai.giathanh, 1, 'COMMA')} + ' đ'">0 đ</td>
+                                <td class="text-center">
+                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <form th:action="@{/shop/cart/update}" method="post" class="d-inline">
+                                            <input type="hidden" name="maDienThoai" th:value="${item.dienThoai.maDienThoai}">
+                                            <input type="hidden" name="soLuong" th:value="${item.soLuong - 1}">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">-</button>
+                                        </form>
+                                        <span class="px-2 fw-bold" th:text="${item.soLuong}">1</span>
+                                        <form th:action="@{/shop/cart/update}" method="post" class="d-inline">
+                                            <input type="hidden" name="maDienThoai" th:value="${item.dienThoai.maDienThoai}">
+                                            <input type="hidden" name="soLuong" th:value="${item.soLuong + 1}">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">+</button>
+                                        </form>
+                                    </div>
+                                </td>
+                                <td class="text-end fw-bold text-primary"
+                                    th:text="${#numbers.formatInteger(item.thanhTien, 1, 'COMMA')} + ' đ'">0 đ</td>
+                                <td class="text-center">
+                                    <form th:action="@{/shop/cart/remove}" method="post">
+                                        <input type="hidden" name="maDienThoai" th:value="${item.dienThoai.maDienThoai}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout Form -->
+        <div class="col-lg-4">
+            <div class="card card-modern">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-bag-check-fill text-success me-2"></i>Đặt hàng (Checkout)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded-3">
+                        <span class="fw-semibold">Tổng tiền thanh toán:</span>
+                        <span class="fs-4 fw-bold text-danger"
+                              th:text="${#numbers.formatInteger(totalAmount, 1, 'COMMA')} + ' đ'">0 đ</span>
+                    </div>
+
+                    <form th:action="@{/shop/cart/checkout}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Họ và tên người nhận</label>
+                            <input type="text" name="hoTen" th:value="${defaultName}" class="form-control"
+                                   placeholder="Nhập họ tên" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Số điện thoại</label>
+                            <input type="text" name="sdt" th:value="${defaultPhone}" class="form-control"
+                                   placeholder="Nhập số điện thoại liên hệ" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Địa chỉ giao hàng</label>
+                            <textarea name="diaChi" rows="2" class="form-control"
+                                      placeholder="Số nhà, đường, phường/xã, quận/huyện..." required
+                                      th:text="${defaultAddress}"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 py-2 fw-bold"
+                                th:disabled="${cartItems.isEmpty()}">
+                            <i class="bi bi-check2-circle me-1"></i>Xác nhận đặt hàng
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

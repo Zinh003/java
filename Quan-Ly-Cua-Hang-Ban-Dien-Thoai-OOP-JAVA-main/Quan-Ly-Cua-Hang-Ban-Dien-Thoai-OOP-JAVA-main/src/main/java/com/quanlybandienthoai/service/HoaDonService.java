@@ -4,7 +4,9 @@ import com.quanlybandienthoai.entity.ChiTietHoaDon;
 import com.quanlybandienthoai.entity.DanhSachChiTietHoaDon;
 import com.quanlybandienthoai.entity.DienThoai;
 import com.quanlybandienthoai.entity.HoaDon;
+import com.quanlybandienthoai.entity.KhuyenMai;
 import com.quanlybandienthoai.entity.PhieuXuat;
+import com.quanlybandienthoai.entity.ThuCu;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 
@@ -26,15 +28,21 @@ public class HoaDonService {
     private final DbStorageHelper storage;
     private final DienThoaiService dienThoaiService;
     private final PhieuXuatService phieuXuatService;
+    private final KhuyenMaiService khuyenMaiService;
+    private final ThuCuService thuCuService;
     private final List<HoaDon> hoaDonList = new ArrayList<>();
     private int count = 0;
 
     public HoaDonService(DbStorageHelper storage,
                          DienThoaiService dienThoaiService,
-                         PhieuXuatService phieuXuatService) {
+                         PhieuXuatService phieuXuatService,
+                         KhuyenMaiService khuyenMaiService,
+                         ThuCuService thuCuService) {
         this.storage = storage;
         this.dienThoaiService = dienThoaiService;
         this.phieuXuatService = phieuXuatService;
+        this.khuyenMaiService = khuyenMaiService;
+        this.thuCuService = thuCuService;
     }
 
     @PostConstruct
@@ -44,9 +52,31 @@ public class HoaDonService {
         if (data != null && data.hoaDonArrayList != null) {
             hoaDonList.addAll(data.hoaDonArrayList);
             this.count = Math.max(data.count, hoaDonList.size());
+            if (normalizeLegacyVndAmounts()) {
+                save();
+            }
         } else {
             save();
         }
+    }
+
+    private boolean normalizeLegacyVndAmounts() {
+        boolean changed = false;
+        for (HoaDon hd : hoaDonList) {
+            if (hd.getDsCTHD() != null && hd.getDsCTHD().getCthd() != null) {
+                for (ChiTietHoaDon ct : hd.getDsCTHD().getCthd()) {
+                    if (ct.getGia() > 0 && ct.getGia() < 100_000) {
+                        ct.setGia(ct.getGia() * 1000);
+                        changed = true;
+                    }
+                }
+            }
+            if (hd.getTongtien() > 0 && hd.getTongtien() < 100_000) {
+                recalculateTotals(hd);
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     public synchronized String nextId() {
@@ -80,8 +110,34 @@ public class HoaDonService {
     }
 
     public synchronized HoaDon createHoaDon(String makh, String manv, List<ChiTietHoaDon> items) {
+        return createHoaDon(makh, manv, items, null);
+    }
+
+    public synchronized HoaDon createHoaDon(String makh, String manv, List<ChiTietHoaDon> items, String maGiamGia) {
+        return createHoaDon(makh, manv, items, maGiamGia, null, HoaDon.PTTT_TIEN_MAT, null, null);
+    }
+
+    public synchronized HoaDon createHoaDon(String makh, String manv, List<ChiTietHoaDon> items,
+                                            String maGiamGia, String maThuCu,
+                                            String hinhThucThanhToan, Integer phanTramTraTruoc, Integer kyHanTraGop) {
         if (items == null || items.isEmpty()) {
             throw new IllegalArgumentException("Hoa don phai co it nhat 1 san pham.");
+        }
+
+        KhuyenMai promo = null;
+        if (maGiamGia != null && !maGiamGia.isBlank()) {
+            promo = khuyenMaiService.findByCode(maGiamGia);
+            if (promo == null || !promo.isTrangThai()) {
+                throw new IllegalArgumentException("Mã giảm giá không hợp lệ hoặc đã tạm khóa: " + maGiamGia);
+            }
+        }
+
+        ThuCu tradeIn = null;
+        if (maThuCu != null && !maThuCu.isBlank()) {
+            tradeIn = thuCuService.findById(maThuCu);
+            if (tradeIn == null || !ThuCu.TRANG_THAI_CHO_AP_DUNG.equals(tradeIn.getTrangThai())) {
+                throw new IllegalArgumentException("Mã thu cũ không hợp lệ hoặc đã được áp dụng: " + maThuCu);
+            }
         }
 
         // Gộp các dòng trùng mã điện thoại và kiểm tra tồn kho trước khi trừ
@@ -112,19 +168,73 @@ public class HoaDonService {
         }
         dienThoaiService.save();
 
+        int tamTinh = dsCTHD.tinhTongTien();
+        int phanTram = promo != null ? promo.getPhanTramGiam() : 0;
+        int soTienGiam = promo != null ? (int) Math.round(tamTinh * (phanTram / 100.0)) : 0;
+        int soTienThuCu = tradeIn != null ? tradeIn.getGiaThuMua() : 0;
+        int tongSauGiam = Math.max(0, tamTinh - soTienGiam - soTienThuCu);
+
         String timeXuat = LocalDate.now().format(DATE_FMT);
+        String mahd = nextId();
         HoaDon hoaDon = new HoaDon(
-                nextId(),
+                mahd,
                 manv == null ? "" : manv,
                 makh,
                 timeXuat,
-                dsCTHD.tinhTongTien(),
+                tongSauGiam,
                 dsCTHD,
                 "Dang cho xac nhan"
         );
+        if (promo != null) {
+            hoaDon.setMaGiamGia(promo.getMaGiamGia());
+            hoaDon.setPhanTramGiam(phanTram);
+            hoaDon.setSoTienGiam(soTienGiam);
+            khuyenMaiService.incrementUsage(promo.getMaGiamGia());
+        }
+        if (tradeIn != null) {
+            hoaDon.setMaThuCu(tradeIn.getMaThuCu());
+            hoaDon.setSoTienThuCu(soTienThuCu);
+            thuCuService.markAppliedToInvoice(tradeIn.getMaThuCu(), mahd);
+        }
+        applyPaymentPlan(hoaDon, hinhThucThanhToan, phanTramTraTruoc, kyHanTraGop);
+
         hoaDonList.add(hoaDon);
         save();
         return hoaDon;
+    }
+
+    public synchronized void updatePaymentMethod(String mahd, String hinhThucThanhToan,
+                                                   Integer phanTramTraTruoc, Integer kyHanTraGop) {
+        HoaDon hoaDon = findById(mahd);
+        if (hoaDon == null) {
+            throw new IllegalArgumentException("Không tìm thấy hóa đơn: " + mahd);
+        }
+        applyPaymentPlan(hoaDon, hinhThucThanhToan, phanTramTraTruoc, kyHanTraGop);
+        save();
+    }
+
+    private void applyPaymentPlan(HoaDon hoaDon, String hinhThucThanhToan,
+                                  Integer phanTramTraTruoc, Integer kyHanTraGop) {
+        String method = (hinhThucThanhToan == null || hinhThucThanhToan.isBlank())
+                ? HoaDon.PTTT_TIEN_MAT : hinhThucThanhToan.trim();
+        hoaDon.setHinhThucThanhToan(method);
+        if (HoaDon.PTTT_TRA_GOP.equals(method)) {
+            int pct = (phanTramTraTruoc != null && (phanTramTraTruoc == 30 || phanTramTraTruoc == 50 || phanTramTraTruoc == 70))
+                    ? phanTramTraTruoc : 30;
+            int months = (kyHanTraGop != null && (kyHanTraGop == 6 || kyHanTraGop == 12)) ? kyHanTraGop : 6;
+            int traTruoc = (int) Math.round(hoaDon.getTongtien() * (pct / 100.0));
+            int conLai = Math.max(0, hoaDon.getTongtien() - traTruoc);
+            int gopThang = (int) Math.round((double) conLai / months);
+            hoaDon.setPhanTramTraTruoc(pct);
+            hoaDon.setSoTienTraTruoc(traTruoc);
+            hoaDon.setKyHanTraGop(months);
+            hoaDon.setTienGopHangThang(gopThang);
+        } else {
+            hoaDon.setPhanTramTraTruoc(0);
+            hoaDon.setSoTienTraTruoc(0);
+            hoaDon.setKyHanTraGop(0);
+            hoaDon.setTienGopHangThang(0);
+        }
     }
 
     public synchronized void confirmHoaDon(String mahd, String manv) {
@@ -177,7 +287,7 @@ public class HoaDonService {
             throw new IllegalArgumentException("Khong co dien thoai nay trong hoa don.");
         }
         ct.setSluong(newQty);
-        hoaDon.setTongtien(hoaDon.getDsCTHD().tinhTongTien());
+        recalculateTotals(hoaDon);
         save();
     }
 
@@ -189,8 +299,20 @@ public class HoaDonService {
         ChiTietHoaDon ct = hoaDon.getDsCTHD().timKiemTheoMaDienThoai(maDienThoai);
         if (ct != null) {
             hoaDon.getDsCTHD().delete(ct);
-            hoaDon.setTongtien(hoaDon.getDsCTHD().tinhTongTien());
+            recalculateTotals(hoaDon);
             save();
+        }
+    }
+
+    private void recalculateTotals(HoaDon hoaDon) {
+        int tamTinh = hoaDon.getDsCTHD().tinhTongTien();
+        int phanTram = hoaDon.getPhanTramGiam();
+        int soTienGiam = phanTram > 0 ? (int) Math.round(tamTinh * (phanTram / 100.0)) : 0;
+        int soTienThuCu = hoaDon.getSoTienThuCu();
+        hoaDon.setSoTienGiam(soTienGiam);
+        hoaDon.setTongtien(Math.max(0, tamTinh - soTienGiam - soTienThuCu));
+        if (HoaDon.PTTT_TRA_GOP.equals(hoaDon.getHinhThucThanhToan())) {
+            applyPaymentPlan(hoaDon, hoaDon.getHinhThucThanhToan(), hoaDon.getPhanTramTraTruoc(), hoaDon.getKyHanTraGop());
         }
     }
 
@@ -242,6 +364,42 @@ public class HoaDonService {
         return hoaDonList.stream()
                 .mapToLong(HoaDon::getTongtien)
                 .sum();
+    }
+
+    public synchronized long getTotalCostCompleted() {
+        return hoaDonList.stream()
+                .filter(hd -> "Da nhan hang".equals(hd.getTinhTrang()))
+                .mapToLong(this::calculateInvoiceImportCost)
+                .sum();
+    }
+
+    public synchronized long getEstimatedProfitCompleted() {
+        return getTotalRevenueCompleted() - getTotalCostCompleted();
+    }
+
+    public synchronized long getTotalOrderCostAll() {
+        return hoaDonList.stream()
+                .mapToLong(this::calculateInvoiceImportCost)
+                .sum();
+    }
+
+    public synchronized long getEstimatedProfitAll() {
+        return getTotalRevenueAllActive() - getTotalOrderCostAll();
+    }
+
+    private long calculateInvoiceImportCost(HoaDon hd) {
+        if (hd.getDsCTHD() == null || hd.getDsCTHD().getCthd() == null) {
+            return 0L;
+        }
+        long cost = 0L;
+        for (ChiTietHoaDon ct : hd.getDsCTHD().getCthd()) {
+            DienThoai dt = dienThoaiService.findById(ct.getMadienthoai());
+            long unitCost = dt != null
+                    ? dt.getEffectiveGiaNhap()
+                    : Math.round(ct.getGia() * 0.82);
+            cost += unitCost * ct.getSluong();
+        }
+        return cost;
     }
 
     public synchronized long countByStatus(String status) {

@@ -6,7 +6,7 @@
     <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
 
     <div class="main-content">
-        <header th:replace="~{fragments/layout :: topbar('Chi tiết Hóa đơn ' + ${hoaDon.mahd}, 'Xem sản phẩm, cập nhật số lượng và xử lý trạng thái')}"></header>
+        <header th:replace="~{fragments/layout :: topbar('Chi tiết Hóa đơn ' + ${hoaDon.mahd}, 'Xem sản phẩm, thanh toán VietQR / Trả góp và xử lý trạng thái')}"></header>
 
         <main class="page-body">
             <div th:replace="~{fragments/layout :: alerts}"></div>
@@ -22,7 +22,7 @@
 
             <div class="row g-4">
                 <div class="col-lg-4">
-                    <div class="card card-modern">
+                    <div class="card card-modern mb-4">
                         <div class="card-header bg-white py-3">
                             <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle text-primary me-2"></i>Thông tin hóa đơn</h6>
                         </div>
@@ -44,6 +44,25 @@
                                 <dd class="col-7">
                                     <span th:text="${hoaDon.manv != null && !hoaDon.manv.isEmpty()} ? ${hoaDon.manv} : 'Chưa xác nhận'">nam</span>
                                     <div class="small text-muted" th:if="${nhanVien != null}" th:text="${nhanVien.hoTen}"></div>
+                                </dd>
+
+                                <dt class="col-5 text-muted" th:if="${hoaDon.maGiamGia != null && !hoaDon.maGiamGia.isEmpty()}">Mã giảm giá:</dt>
+                                <dd class="col-7" th:if="${hoaDon.maGiamGia != null && !hoaDon.maGiamGia.isEmpty()}">
+                                    <span class="badge bg-success" th:text="${hoaDon.maGiamGia} + ' (-' + ${hoaDon.phanTramGiam} + '%)'"></span>
+                                    <div class="small text-danger"
+                                         th:text="'-' + ${#numbers.formatInteger(hoaDon.soTienGiam, 1, 'COMMA')} + ' đ'"></div>
+                                </dd>
+
+                                <dt class="col-5 text-muted" th:if="${hoaDon.maThuCu != null && !hoaDon.maThuCu.isEmpty()}">Thu cũ đổi mới:</dt>
+                                <dd class="col-7" th:if="${hoaDon.maThuCu != null && !hoaDon.maThuCu.isEmpty()}">
+                                    <span class="badge bg-primary" th:text="${hoaDon.maThuCu}">TC001</span>
+                                    <div class="small text-primary"
+                                         th:text="'-' + ${#numbers.formatInteger(hoaDon.soTienThuCu, 1, 'COMMA')} + ' đ'"></div>
+                                </dd>
+
+                                <dt class="col-5 text-muted">Thanh toán:</dt>
+                                <dd class="col-7">
+                                    <span class="badge bg-dark" th:text="${hoaDon.effectivePaymentMethod}">Tiền mặt</span>
                                 </dd>
 
                                 <dt class="col-5 text-muted">Tổng tiền:</dt>
@@ -78,6 +97,75 @@
                                     </button>
                                 </form>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- VietQR Payment Box -->
+                    <div class="card card-modern mb-4" th:if="${hoaDon.effectivePaymentMethod == 'Chuyển khoản QR'}">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-qr-code-scan me-2"></i>Thanh toán VietQR</h6>
+                        </div>
+                        <div class="card-body text-center">
+                            <img th:src="${hoaDon.vietQrUrl}" alt="Mã QR VietQR"
+                                 class="img-fluid rounded border p-2 bg-white mb-2" style="max-width: 260px;">
+                            <div class="fw-bold text-danger fs-5"
+                                 th:text="${#numbers.formatInteger(hoaDon.tongtien, 1, 'COMMA')} + ' đ'">0 đ</div>
+                            <div class="small text-muted">Nội dung CK: <strong th:text="'Thanh toan ' + ${hoaDon.mahd}"></strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Installment Box -->
+                    <div class="card card-modern mb-4" th:if="${hoaDon.effectivePaymentMethod == 'Trả góp'}">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold text-warning"><i class="bi bi-calendar2-check me-2"></i>Thông tin Trả góp</h6>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0 small">
+                                <dt class="col-6 text-muted">Trả trước (<span th:text="${hoaDon.phanTramTraTruoc}">30</span>%):</dt>
+                                <dd class="col-6 fw-bold text-primary text-end"
+                                    th:text="${#numbers.formatInteger(hoaDon.soTienTraTruoc, 1, 'COMMA')} + ' đ'">0 đ</dd>
+
+                                <dt class="col-6 text-muted">Kỳ hạn góp:</dt>
+                                <dd class="col-6 fw-bold text-end" th:text="${hoaDon.kyHanTraGop} + ' tháng'">6 tháng</dd>
+
+                                <dt class="col-6 text-muted">Góp hàng tháng:</dt>
+                                <dd class="col-6 fw-bold text-danger text-end"
+                                    th:text="${#numbers.formatInteger(hoaDon.tienGopHangThang, 1, 'COMMA')} + ' đ/tháng'">0 đ</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <!-- Change Payment Method Box -->
+                    <div class="card card-modern">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-credit-card me-2 text-secondary"></i>Đổi hình thức thanh toán</h6>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/hoadon/{id}/payment(id=${hoaDon.mahd})}" method="post">
+                                <select name="hinhThucThanhToan" id="detailPaymentSelect" class="form-select form-select-sm mb-2"
+                                        onchange="toggleDetailInstallment()">
+                                    <option value="Tiền mặt" th:selected="${hoaDon.effectivePaymentMethod == 'Tiền mặt'}">Tiền mặt</option>
+                                    <option value="Chuyển khoản QR" th:selected="${hoaDon.effectivePaymentMethod == 'Chuyển khoản QR'}">Chuyển khoản QR (VietQR)</option>
+                                    <option value="Trả góp" th:selected="${hoaDon.effectivePaymentMethod == 'Trả góp'}">Trả góp</option>
+                                </select>
+                                <div id="detailInstallmentFields" class="row g-2 mb-2"
+                                     th:classappend="${hoaDon.effectivePaymentMethod != 'Trả góp'} ? 'd-none'">
+                                    <div class="col-6">
+                                        <select name="phanTramTraTruoc" class="form-select form-select-sm">
+                                            <option value="30" th:selected="${hoaDon.phanTramTraTruoc == 30}">Trả trước 30%</option>
+                                            <option value="50" th:selected="${hoaDon.phanTramTraTruoc == 50}">Trả trước 50%</option>
+                                            <option value="70" th:selected="${hoaDon.phanTramTraTruoc == 70}">Trả trước 70%</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6">
+                                        <select name="kyHanTraGop" class="form-select form-select-sm">
+                                            <option value="6" th:selected="${hoaDon.kyHanTraGop == 6}">6 tháng</option>
+                                            <option value="12" th:selected="${hoaDon.kyHanTraGop == 12}">12 tháng</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-outline-primary w-100">Cập nhật thanh toán</button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -140,5 +228,11 @@
     </div>
 </div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    function toggleDetailInstallment() {
+        const val = document.getElementById('detailPaymentSelect').value;
+        document.getElementById('detailInstallmentFields').classList.toggle('d-none', val !== 'Trả góp');
+    }
+</script>
 </body>
 </html>
