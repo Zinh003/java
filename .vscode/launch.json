@@ -2,6 +2,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "Main",
+            "request": "launch",
+            "mainClass": "baithi.Main",
+            "projectName": "baithi-computer"
+        },
+        {
+            "type": "java",
             "name": "QuanLyBanDienThoaiApplication",
             "request": "launch",
             "mainClass": "main.java.com.quanlybandienthoai.QuanLyBanDienThoaiApplication",
