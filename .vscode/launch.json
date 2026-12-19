@@ -4,6 +4,13 @@
             "type": "java",
             "name": "QuanLyBanDienThoaiApplication",
             "request": "launch",
+            "mainClass": "com.quanlybandienthoai.QuanLyBanDienThoaiApplication",
+            "projectName": "com.quanlybandienthoai-quan-ly-ban-dien-thoai"
+        },
+        {
+            "type": "java",
+            "name": "QuanLyBanDienThoaiApplication",
+            "request": "launch",
             "mainClass": "main.java.com.quanlybandienthoai.QuanLyBanDienThoaiApplication",
             "projectName": "com.quanlybandienthoai-quan-ly-ban-dien-thoai"
         },
