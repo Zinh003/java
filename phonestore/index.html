@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone Store - Cửa hàng điện thoại</title>
+    <!-- Nối với file CSS bên ngoài -->
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+    <!-- Phần đầu trang (Header) -->
+    <div id="header">
+        <h1>PHONE STORE XUÂN ĐỈNH</h1>
+        <p>Hệ thống bán lẻ điện thoại chính hãng uy tín</p>
+    </div>
+
+    <!-- Khu vực danh sách sản phẩm -->
+    <div class="container">
+        <h2>Sản phẩm nổi bật</h2>
+        
+        <div class="product-list">
+            <!-- Sản phẩm 1 -->
+            <div class="product">
+                <img src="https://placehold.co" alt="iPhone 16 Pro">
+                <h3>iPhone 16 Pro Max</h3>
+                <p class="price">34.990.000đ</p>
+                <button onclick="datHang('iPhone 16 Pro Max')">Mua ngay</button>
+            </div>
+
+            <!-- Sản phẩm 2 -->
+            <div class="product">
+                <img src="https://placehold.co" alt="Samsung Galaxy S25">
+                <h3>Samsung Galaxy S25 Ultra</h3>
+                <p class="price">31.490.000đ</p>
+                <button onclick="datHang('Samsung Galaxy S25 Ultra')">Mua ngay</button>
+            </div>
+
+            <!-- Sản phẩm 3 -->
+            <div class="product">
+                <img src="https://placehold.co" alt="Xiaomi 15">
+                <h3>Xiaomi 15 Pro</h3>
+                <p class="price">19.990.000đ</p>
+                <button onclick="datHang('Xiaomi 15 Pro')">Mua ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Phần chân trang (Footer) -->
+    <div id="footer">
+        <address>Địa chỉ: Xuân Đỉnh, Bắc Từ Liêm, Hà Nội</address>
+    </div>
+
+    <!-- JavaScript xử lý thông báo khi bấm nút Mua -->
+    <script>
+        function datHang(tenSanPham) {
+            alert("Bạn đã thêm " + tenSanPham + " vào giỏ hàng!");
+        }
+    </script>
+
+</body>
+</html>
