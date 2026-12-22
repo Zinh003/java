@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: commonHead('Tổng quan quản trị — MiniShop Admin')}"></head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<header th:replace="~{fragments/header :: siteHeader}"></header>
+
+<main class="flex-1 max-w-[1320px] mx-auto w-full px-gutter-md lg:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <!-- Thanh điều hướng Admin -->
+    <div class="rounded-md bg-card border border-border shadow-sm p-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5">
+            <a th:href="@{/admin/dashboard}" class="admin-tab active">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+                Tổng quan
+            </a>
+            <a th:href="@{/admin/orders}" class="admin-tab">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+                Quản lý đơn hàng
+            </a>
+            <a th:href="@{/admin/products}" class="admin-tab" sec:authorize="hasRole('OWNER')">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smartphone</span>
+                Quản lý sản phẩm
+            </a>
+        </div>
+
+        <div class="flex items-center gap-3 px-2">
+            <span class="text-[13px] text-on-surface-variant flex items-center gap-1.5">
+                Xin chào, <strong class="text-on-surface" sec:authentication="name">admin</strong>
+                <span class="badge badge-shipping" sec:authorize="hasRole('OWNER')">OWNER</span>
+                <span class="badge badge-pending" sec:authorize="hasRole('STAFF')">STAFF</span>
+            </span>
+            <form th:action="@{/admin/logout}" method="post" class="inline">
+                <button type="submit"
+                        class="rounded border border-border bg-card px-3 py-1.5 text-[12px] font-semibold text-on-surface hover:bg-surface-subtle transition-colors">
+                    Đăng xuất
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div>
+        <h1 class="font-headline font-bold text-[26px] text-on-surface">Tổng quan kinh doanh (OBJ-001)</h1>
+        <p class="text-[14px] text-on-surface-variant">Doanh thu ghi nhận trên các đơn hàng ở trạng thái <strong>Hoàn thành (Done)</strong>.</p>
+    </div>
+
+    <!-- Thẻ KPI thống kê (4 cột) -->
+    <section class="grid grid-cols-12 gap-gutter-md lg:gap-gutter-lg">
+        <div class="col-span-12 lg:col-span-6 rounded-md bg-card border border-border shadow-sm p-gutter-lg flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[13px] font-semibold text-on-surface-variant uppercase tracking-wide">Doanh thu ghi nhận (Đơn Done)</span>
+                <span class="material-symbols-outlined text-[24px] text-[#198754]" aria-hidden="true">payments</span>
+            </div>
+            <div class="font-display font-bold text-[32px] text-[#198754] tabular-nums"
+                 th:text="${#numbers.formatDecimal(summary.totalRevenue, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</div>
+            <div class="text-[13px] text-on-surface-variant tabular-nums"
+                 th:text="'Mục tiêu tháng: ' + ${#numbers.formatDecimal(summary.monthlyTarget, 0, 'POINT', 0, 'COMMA')} + '₫ (' + ${summary.targetPercent} + '%)'">
+                Mục tiêu tháng
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-secondary-container overflow-hidden mt-1">
+                <div class="h-full rounded-full bg-gradient-to-r from-[#198754] to-primary transition-all"
+                     th:style="'width:' + ${summary.targetPercent} + '%'"></div>
+            </div>
+        </div>
+
+        <div class="col-span-12 sm:col-span-6 lg:col-span-3 rounded-md bg-card border border-border shadow-sm p-gutter-lg flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[13px] font-semibold text-on-surface-variant uppercase tracking-wide">Đơn chờ xử lý</span>
+                <span class="material-symbols-outlined text-[24px] text-[#FFC107]" aria-hidden="true">pending_actions</span>
+            </div>
+            <div class="font-display font-bold text-[32px] text-on-surface tabular-nums" th:text="${summary.pendingCount}">0</div>
+            <div class="text-[13px] text-on-surface-variant tabular-nums" th:text="'Tổng số đơn: ' + ${summary.totalOrders}">Tổng đơn</div>
+        </div>
+
+        <div class="col-span-12 sm:col-span-6 lg:col-span-3 rounded-md bg-card border border-border shadow-sm p-gutter-lg flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[13px] font-semibold text-on-surface-variant uppercase tracking-wide">Đang giao / Hoàn thành</span>
+                <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">local_shipping</span>
+            </div>
+            <div class="font-display font-bold text-[32px] text-on-surface tabular-nums"
+                 th:text="${summary.shippingCount} + ' / ' + ${summary.doneCount}">0 / 0</div>
+            <div class="text-[13px] text-on-surface-variant tabular-nums" th:text="'Tổng sản phẩm: ' + ${summary.totalProducts}">SP</div>
+        </div>
+    </section>
+
+    <!-- Bảng đơn hàng gần đây -->
+    <section class="rounded-md bg-card border border-border shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-border flex items-center justify-between">
+            <h2 class="font-title font-semibold text-[18px] text-on-card">Đơn hàng gần đây</h2>
+            <a th:href="@{/admin/orders}"
+               class="inline-flex items-center gap-1 rounded border border-border bg-card px-3 py-1.5 text-[13px] font-semibold text-primary hover:bg-primary-container/40 transition-colors">
+                Xem tất cả
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[14px]">
+                <thead class="bg-surface border-b border-border text-[12px] font-semibold text-on-surface-variant uppercase">
+                <tr>
+                    <th class="px-5 py-3">Mã đơn</th>
+                    <th class="px-5 py-3">Khách hàng</th>
+                    <th class="px-5 py-3">Số điện thoại</th>
+                    <th class="px-5 py-3">Thời gian (GMT+7)</th>
+                    <th class="px-5 py-3 text-right">Tổng tiền</th>
+                    <th class="px-5 py-3">Trạng thái</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                <tr th:each="order : ${recentOrders}" class="hover:bg-surface/60 transition-colors">
+                    <td class="px-5 py-3.5 font-mono font-bold text-primary" th:text="${order.id}">ORD00001</td>
+                    <td class="px-5 py-3.5 font-medium" th:text="${order.customerName}">Khách hàng</td>
+                    <td class="px-5 py-3.5 tabular-nums text-on-surface-variant" th:text="${order.phone}">SĐT</td>
+                    <td class="px-5 py-3.5 tabular-nums text-on-surface-variant whitespace-nowrap"
+                        th:text="${#temporals.format(order.createdAt, 'HH:mm dd/MM/yyyy')}">--</td>
+                    <td class="px-5 py-3.5 text-right font-bold text-price-accent tabular-nums whitespace-nowrap"
+                        th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</td>
+                    <td class="px-5 py-3.5">
+                        <span class="badge" th:classappend="${order.status.badgeClass}" th:text="${order.status.label}">Pending</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('Giỏ hàng — MiniShop')}"></head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<header th:replace="~{fragments/header :: siteHeader}"></header>
+
+<main class="flex-1 max-w-[1320px] mx-auto w-full px-gutter-md lg:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-baseline gap-2">
+            <h1 class="font-headline font-bold text-[28px] md:text-[32px] text-on-surface">Giỏ hàng của bạn</h1>
+            <span class="text-[16px] text-on-surface-variant tabular-nums"
+                  th:text="'(' + ${cartCount != null ? cartCount : 0} + ' sản phẩm)'">(0 sản phẩm)</span>
+        </div>
+        <a th:href="@{/}" class="inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary hover:underline">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            Tiếp tục mua sắm
+        </a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success">
+        <span th:text="${successMessage}">Thành công</span>
+        <button type="button" class="alert-close" aria-label="Đóng">&times;</button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-error">
+        <span th:text="${errorMessage}">Lỗi</span>
+        <button type="button" class="alert-close" aria-label="Đóng">&times;</button>
+    </div>
+    <div th:if="${warningMessage}" class="alert alert-warning">
+        <span th:text="${warningMessage}">Cảnh báo</span>
+        <button type="button" class="alert-close" aria-label="Đóng">&times;</button>
+    </div>
+
+    <!-- Giỏ hàng trống -->
+    <div th:if="${#lists.isEmpty(items)}"
+         class="rounded-md bg-card border border-dashed border-border p-12 text-center flex flex-col items-center gap-3">
+        <span class="material-symbols-outlined text-[52px] text-outline" aria-hidden="true">shopping_cart</span>
+        <h2 class="font-title font-semibold text-[20px] text-on-surface">Giỏ hàng đang trống</h2>
+        <p class="text-[14px] text-on-surface-variant">Hãy chọn những mẫu điện thoại yêu thích để thêm vào giỏ hàng nhé!</p>
+        <a th:href="@{/}" class="mt-2 inline-flex items-center gap-2 rounded bg-primary text-on-primary px-6 py-2.5 text-[14px] font-semibold hover:bg-primary-hover transition-colors">
+            Khám phá sản phẩm
+        </a>
+    </div>
+
+    <!-- SCR-003: Bố cục 8/4 chuẩn Stitch -->
+    <div th:unless="${#lists.isEmpty(items)}" class="grid grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Bảng sản phẩm (col-lg-8) -->
+        <section aria-label="Danh sách sản phẩm trong giỏ" class="col-span-12 lg:col-span-8 min-w-0">
+            <div class="rounded-md bg-card border border-border shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[660px]">
+                        <thead class="bg-surface border-b border-border">
+                        <tr>
+                            <th scope="col" class="px-4 py-3 text-[12px] font-semibold text-on-surface-variant uppercase tracking-wide">Sản phẩm</th>
+                            <th scope="col" class="px-4 py-3 text-[12px] font-semibold text-on-surface-variant uppercase tracking-wide whitespace-nowrap">Đơn giá</th>
+                            <th scope="col" class="px-4 py-3 text-[12px] font-semibold text-on-surface-variant uppercase tracking-wide text-center whitespace-nowrap">Số lượng</th>
+                            <th scope="col" class="px-4 py-3 text-[12px] font-semibold text-on-surface-variant uppercase tracking-wide text-right whitespace-nowrap">Thành tiền</th>
+                            <th scope="col" class="px-4 py-3 text-[12px] font-semibold text-on-surface-variant uppercase tracking-wide text-center whitespace-nowrap">Xóa</th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border">
+                        <tr th:each="item : ${items}" class="hover:bg-surface/60 transition-colors">
+                            <td class="px-4 py-4">
+                                <div class="flex items-center gap-3">
+                                    <a th:href="@{/products/{id}(id=${item.productId})}"
+                                       class="w-16 h-16 rounded bg-surface border border-border p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
+                                        <img th:src="${item.imageUrl}" th:alt="${item.name}" class="w-full h-full object-contain">
+                                    </a>
+                                    <a th:href="@{/products/{id}(id=${item.productId})}"
+                                       class="font-semibold text-[14px] text-on-card hover:text-primary line-clamp-2"
+                                       th:text="${item.name}">Tên sản phẩm</a>
+                                </div>
+                            </td>
+
+                            <td class="px-4 py-4 text-[14px] font-medium text-on-surface-variant tabular-nums whitespace-nowrap"
+                                th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</td>
+
+                            <td class="px-4 py-4 text-center">
+                                <div class="inline-flex items-center rounded border border-border bg-card overflow-hidden">
+                                    <form th:action="@{/cart/update}" method="post" class="inline">
+                                        <input type="hidden" name="productId" th:value="${item.productId}">
+                                        <input type="hidden" name="quantity" th:value="${item.quantity - 1}">
+                                        <button type="submit" aria-label="Giảm số lượng"
+                                                class="w-8 h-8 flex items-center justify-center bg-surface text-on-surface font-bold hover:bg-primary-container hover:text-primary transition-colors">−</button>
+                                    </form>
+                                    <span class="min-w-[38px] text-center text-[14px] font-bold tabular-nums" th:text="${item.quantity}">1</span>
+                                    <form th:action="@{/cart/update}" method="post" class="inline">
+                                        <input type="hidden" name="productId" th:value="${item.productId}">
+                                        <input type="hidden" name="quantity" th:value="${item.quantity + 1}">
+                                        <button type="submit" aria-label="Tăng số lượng"
+                                                class="w-8 h-8 flex items-center justify-center bg-surface text-on-surface font-bold hover:bg-primary-container hover:text-primary transition-colors">+</button>
+                                    </form>
+                                </div>
+                            </td>
+
+                            <td class="px-4 py-4 text-right font-bold text-[15px] text-price-accent tabular-nums whitespace-nowrap"
+                                th:text="${#numbers.formatDecimal(item.subtotal, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</td>
+
+                            <td class="px-4 py-4 text-center">
+                                <form th:action="@{/cart/remove}" method="post" class="inline">
+                                    <input type="hidden" name="productId" th:value="${item.productId}">
+                                    <button type="submit" aria-label="Xóa sản phẩm"
+                                            class="inline-flex items-center justify-center w-8 h-8 rounded text-error hover:bg-error-container transition-colors">
+                                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tóm tắt đơn hàng (col-lg-4 sticky) -->
+        <aside class="col-span-12 lg:col-span-4 lg:sticky lg:top-24 rounded-md bg-card border border-border shadow-sm p-gutter-lg flex flex-col gap-4">
+            <h2 class="font-title font-semibold text-[18px] text-on-card border-b border-border pb-3">Tóm tắt đơn hàng</h2>
+
+            <div class="flex flex-col gap-3 text-[14px]">
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Tạm tính</span>
+                    <strong class="tabular-nums" th:text="${#numbers.formatDecimal(totalAmount, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</strong>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Phí vận chuyển</span>
+                    <span class="font-semibold text-[#198754]">Miễn phí (0₫)</span>
+                </div>
+                <div class="border-t border-dashed border-border pt-3 flex justify-between items-baseline">
+                    <span class="font-semibold text-[16px] text-on-card">Tổng tiền</span>
+                    <span class="font-display font-bold text-[22px] text-price-accent tabular-nums"
+                          th:text="${#numbers.formatDecimal(totalAmount, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</span>
+                </div>
+            </div>
+
+            <div class="rounded bg-surface-subtle p-3 text-[13px] text-on-surface-subtle flex items-start gap-2">
+                <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">payments</span>
+                <span>Phương thức thanh toán duy nhất: <strong>COD (Tiền mặt khi nhận hàng)</strong>.</span>
+            </div>
+
+            <a th:href="@{/checkout}"
+               class="w-full inline-flex items-center justify-center gap-2 rounded bg-primary text-on-primary py-3 px-4 text-[15px] font-semibold shadow-sm hover:bg-primary-hover transition-colors">
+                <span>Tiến hành đặt COD</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
+</body>
+</html>

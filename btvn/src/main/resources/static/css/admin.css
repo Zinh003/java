@@ -1,0 +1,59 @@
+/* =====================================================
+   MiniShop Clean Tech — Admin & Data Table Styles
+   ===================================================== */
+
+.admin-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.admin-tab:hover {
+    background-color: #F1F5F9;
+    color: #2563EB;
+}
+
+.admin-tab.active {
+    background-color: #DBEAFE;
+    color: #1E3A8A;
+}
+
+.filter-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    border: 1px solid #E5E7EB;
+    background-color: #FFFFFF;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 150ms ease-out;
+}
+
+.filter-pill:hover {
+    background-color: #F1F5F9;
+    border-color: #CBD5E1;
+}
+
+.filter-pill.active {
+    background-color: #2563EB;
+    border-color: #2563EB;
+    color: #FFFFFF;
+}
+
+.table-thumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    border: 1px solid #E5E7EB;
+    background-color: #F8F9FA;
+    padding: 4px;
+    object-fit: contain;
+}

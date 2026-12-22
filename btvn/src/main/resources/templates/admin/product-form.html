@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: commonHead(${isEdit ? 'Sửa sản phẩm' : 'Thêm sản phẩm'} + ' — MiniShop Admin')}"></head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<header th:replace="~{fragments/header :: siteHeader}"></header>
+
+<main class="flex-1 max-w-[1320px] mx-auto w-full px-gutter-md lg:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <!-- Thanh điều hướng Admin -->
+    <div class="rounded-md bg-card border border-border shadow-sm p-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5">
+            <a th:href="@{/admin/dashboard}" class="admin-tab">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+                Tổng quan
+            </a>
+            <a th:href="@{/admin/orders}" class="admin-tab">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+                Quản lý đơn hàng
+            </a>
+            <a th:href="@{/admin/products}" class="admin-tab active" sec:authorize="hasRole('OWNER')">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smartphone</span>
+                Quản lý sản phẩm
+            </a>
+        </div>
+
+        <a th:href="@{/admin/products}" class="inline-flex items-center gap-1 rounded border border-border bg-card px-3 py-1.5 text-[12px] font-semibold text-on-surface hover:bg-surface-subtle transition-colors">
+            ← Quay lại danh sách
+        </a>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-error max-w-[680px] w-full mx-auto">
+        <span th:text="${errorMessage}">Lỗi</span>
+    </div>
+
+    <div class="w-full max-w-[680px] mx-auto rounded-lg bg-card border border-border shadow-sm p-gutter-lg lg:p-gutter-xl">
+        <h1 class="font-headline font-bold text-[24px] text-on-surface border-b border-border pb-3 mb-5"
+            th:text="${isEdit ? 'Cập nhật thông tin điện thoại' : 'Thêm điện thoại mới'}">Form sản phẩm</h1>
+
+        <form th:action="${isEdit} ? @{/admin/products/{id}/edit(id=${productForm.id})} : @{/admin/products/new}"
+              th:object="${productForm}" method="post" novalidate class="flex flex-col gap-4">
+
+            <div>
+                <label for="name" class="block text-[14px] font-semibold text-on-surface mb-1.5">
+                    Tên sản phẩm <span class="text-price-accent">*</span>
+                </label>
+                <input id="name" type="text" th:field="*{name}"
+                       th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''"
+                       placeholder="VD: iPhone 16 128GB"
+                       class="w-full rounded border border-border bg-card px-3.5 py-2.5 text-[14px] focus:border-primary focus:ring-1 focus:ring-primary">
+                <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Lỗi</span>
+            </div>
+
+            <div>
+                <label for="price" class="block text-[14px] font-semibold text-on-surface mb-1.5">
+                    Giá bán (VNĐ) <span class="text-price-accent">*</span>
+                </label>
+                <input id="price" type="number" step="1000" min="1000" th:field="*{price}"
+                       th:classappend="${#fields.hasErrors('price')} ? 'is-invalid' : ''"
+                       placeholder="VD: 22990000"
+                       class="w-full rounded border border-border bg-card px-3.5 py-2.5 text-[14px] tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+                <span class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">Lỗi</span>
+            </div>
+
+            <div>
+                <label for="imageUrl" class="block text-[14px] font-semibold text-on-surface mb-1.5">
+                    Đường dẫn hình ảnh <span class="text-price-accent">*</span>
+                </label>
+                <input id="imageUrl" type="text" th:field="*{imageUrl}"
+                       th:classappend="${#fields.hasErrors('imageUrl')} ? 'is-invalid' : ''"
+                       placeholder="/images/iphone-15.svg hoặc https://.../phone.jpg"
+                       class="w-full rounded border border-border bg-card px-3.5 py-2.5 text-[14px] focus:border-primary focus:ring-1 focus:ring-primary">
+                <span class="text-[12px] text-on-surface-variant mt-1 block">Hỗ trợ đuôi .jpg, .jpeg, .png, .webp, .svg</span>
+                <span class="field-error" th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}">Lỗi</span>
+            </div>
+
+            <div>
+                <label for="description" class="block text-[14px] font-semibold text-on-surface mb-1.5">
+                    Mô tả ngắn / Thông số nổi bật
+                </label>
+                <textarea id="description" rows="4" th:field="*{description}"
+                          th:classappend="${#fields.hasErrors('description')} ? 'is-invalid' : ''"
+                          placeholder="Màn hình, chip xử lý, camera, dung lượng pin..."
+                          class="w-full rounded border border-border bg-card px-3.5 py-2.5 text-[14px] focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Lỗi</span>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+                <button type="submit"
+                        class="inline-flex items-center justify-center rounded bg-primary text-on-primary px-6 py-2.5 text-[14px] font-semibold hover:bg-primary-hover transition-colors"
+                        th:text="${isEdit ? 'Lưu thay đổi' : 'Thêm sản phẩm'}">Lưu</button>
+                <a th:href="@{/admin/products}"
+                   class="inline-flex items-center justify-center rounded border border-border bg-card px-6 py-2.5 text-[14px] font-semibold text-on-surface hover:bg-surface-subtle transition-colors">Hủy</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
+</body>
+</html>

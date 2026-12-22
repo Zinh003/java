@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: commonHead('Quản lý đơn hàng — MiniShop Admin')}"></head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<header th:replace="~{fragments/header :: siteHeader}"></header>
+
+<main class="flex-1 max-w-[1320px] mx-auto w-full px-gutter-md lg:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <!-- Thanh điều hướng Admin -->
+    <div class="rounded-md bg-card border border-border shadow-sm p-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5">
+            <a th:href="@{/admin/dashboard}" class="admin-tab">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+                Tổng quan
+            </a>
+            <a th:href="@{/admin/orders}" class="admin-tab active">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+                Quản lý đơn hàng
+            </a>
+            <a th:href="@{/admin/products}" class="admin-tab" sec:authorize="hasRole('OWNER')">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smartphone</span>
+                Quản lý sản phẩm
+            </a>
+        </div>
+
+        <form th:action="@{/admin/logout}" method="post" class="inline px-2">
+            <button type="submit"
+                    class="rounded border border-border bg-card px-3 py-1.5 text-[12px] font-semibold text-on-surface hover:bg-surface-subtle transition-colors">
+                Đăng xuất
+            </button>
+        </form>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success">
+        <span th:text="${successMessage}">Thành công</span>
+        <button type="button" class="alert-close" aria-label="Đóng">&times;</button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-error">
+        <span th:text="${errorMessage}">Lỗi</span>
+        <button type="button" class="alert-close" aria-label="Đóng">&times;</button>
+    </div>
+
+    <div class="flex flex-col gap-1">
+        <h1 class="font-headline font-bold text-[26px] text-on-surface">Quản lý đơn hàng (FR-005 & RULE-004)</h1>
+        <p class="text-[14px] text-on-surface-variant">Chuyển trạng thái một chiều: <strong>Pending → Shipping → Done</strong>. Không được quay ngược trạng thái.</p>
+    </div>
+
+    <!-- Bộ lọc trạng thái -->
+    <div class="flex flex-wrap gap-2">
+        <a th:href="@{/admin/orders}" class="filter-pill" th:classappend="${selectedStatus == ''} ? 'active' : ''">Tất cả</a>
+        <a th:each="st : ${statuses}"
+           th:href="@{/admin/orders(status=${st.name()})}"
+           class="filter-pill"
+           th:classappend="${selectedStatus == st.name()} ? 'active' : ''"
+           th:text="${st.label}">Trạng thái</a>
+    </div>
+
+    <div class="rounded-md bg-card border border-border shadow-sm overflow-hidden">
+        <div th:if="${#lists.isEmpty(orders)}" class="p-12 text-center flex flex-col items-center gap-2">
+            <span class="material-symbols-outlined text-[48px] text-outline" aria-hidden="true">inbox</span>
+            <h2 class="font-title font-semibold text-[18px] text-on-surface">Không có đơn hàng nào</h2>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(orders)}" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[14px] min-w-[820px]">
+                <thead class="bg-surface border-b border-border text-[12px] font-semibold text-on-surface-variant uppercase">
+                <tr>
+                    <th class="px-4 py-3">Mã đơn</th>
+                    <th class="px-4 py-3">Người nhận & Địa chỉ</th>
+                    <th class="px-4 py-3">Sản phẩm</th>
+                    <th class="px-4 py-3 text-right">Tổng COD</th>
+                    <th class="px-4 py-3">Thời gian</th>
+                    <th class="px-4 py-3">Trạng thái</th>
+                    <th class="px-4 py-3 text-right">Cập nhật</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                <tr th:each="order : ${orders}" class="hover:bg-surface/60 transition-colors">
+                    <td class="px-4 py-3.5 font-mono font-bold text-primary whitespace-nowrap" th:text="${order.id}">ORD00001</td>
+                    <td class="px-4 py-3.5">
+                        <div class="font-semibold text-on-surface">
+                            <span th:text="${order.customerName}">Tên</span> —
+                            <span class="tabular-nums font-normal text-on-surface-variant" th:text="${order.phone}">SĐT</span>
+                        </div>
+                        <div class="text-[12.5px] text-on-surface-variant max-w-xs" th:text="${order.address}">Địa chỉ</div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                        <div th:each="item : ${order.items}" class="text-[13px]">
+                            <span th:text="${item.product.name}">SP</span>
+                            <strong class="tabular-nums" th:text="' × ' + ${item.quantity}">× 1</strong>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3.5 text-right font-bold text-price-accent tabular-nums whitespace-nowrap"
+                        th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</td>
+                    <td class="px-4 py-3.5 text-[13px] text-on-surface-variant tabular-nums whitespace-nowrap"
+                        th:text="${#temporals.format(order.createdAt, 'HH:mm dd/MM/yyyy')}">--</td>
+                    <td class="px-4 py-3.5">
+                        <span class="badge" th:classappend="${order.status.badgeClass}" th:text="${order.status.label}">Pending</span>
+                    </td>
+                    <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                        <form th:if="${order.status.nextStatus != null}"
+                              th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post" class="inline">
+                            <input type="hidden" name="status" th:value="${order.status.nextStatus.name()}">
+                            <input type="hidden" name="filter" th:value="${selectedStatus}">
+                            <button type="submit"
+                                    class="inline-flex items-center gap-1 rounded bg-primary text-on-primary px-3 py-1.5 text-[12px] font-semibold hover:bg-primary-hover transition-colors"
+                                    th:text="${order.status.nextStatus.name() == 'Shipping' ? 'Giao hàng →' : 'Hoàn thành ✓'}">
+                                Chuyển
+                            </button>
+                        </form>
+                        <span th:if="${order.status.nextStatus == null}" class="text-[13px] text-outline">—</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
+</body>
+</html>

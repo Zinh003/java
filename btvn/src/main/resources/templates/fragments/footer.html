@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="siteFooter" class="mt-auto bg-card border-t border-border">
+    <div class="max-w-[1320px] mx-auto w-full px-gutter-md lg:px-gutter-lg py-gutter-lg">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-start">
+            <div class="flex flex-col gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary text-on-primary">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smartphone</span>
+                    </span>
+                    <span class="font-title font-bold text-[18px] text-primary">MiniShop</span>
+                </div>
+                <p class="text-[13px] text-on-surface-variant leading-relaxed">
+                    Cửa hàng điện thoại chính hãng giao nhanh thanh toán tiền mặt khi nhận hàng (COD). Đặt nhanh không cần tạo tài khoản.
+                </p>
+            </div>
+
+            <div class="flex flex-col gap-2 text-[13px]">
+                <h3 class="font-semibold text-on-surface">Chính sách & Hỗ trợ</h3>
+                <div class="flex items-center gap-2 text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">local_shipping</span>
+                    <span>Miễn phí vận chuyển (0đ) toàn quốc</span>
+                </div>
+                <div class="flex items-center gap-2 text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">schedule</span>
+                    <span>Hỗ trợ hủy đơn trong 2 giờ (GMT+7)</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2 text-[13px] md:items-end">
+                <h3 class="font-semibold text-on-surface">Điều hướng nhanh</h3>
+                <div class="flex flex-wrap gap-3 text-on-surface-variant">
+                    <a th:href="@{/}" class="hover:text-primary transition-colors">Sản phẩm</a>
+                    <a th:href="@{/cart}" class="hover:text-primary transition-colors">Giỏ hàng</a>
+                    <a th:href="@{/orders/track}" class="hover:text-primary transition-colors">Tra cứu đơn</a>
+                    <a th:href="@{/admin/dashboard}" class="hover:text-primary transition-colors">Quản trị</a>
+                </div>
+                <p class="text-[12px] text-outline mt-1">© 2026 MiniShopProject — SRS v1.0.1</p>
+            </div>
+        </div>
+    </div>
+    <script th:src="@{/js/main.js}"></script>
+</footer>
+</body>
+</html>

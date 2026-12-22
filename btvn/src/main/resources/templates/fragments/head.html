@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="commonHead(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">MiniShop — Điện thoại chính hãng giao COD</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#2563EB',
+                        'on-primary': '#FFFFFF',
+                        'primary-hover': '#1D4ED8',
+                        'primary-container': '#DBEAFE',
+                        'on-primary-container': '#1E3A8A',
+                        'secondary': '#475569',
+                        'on-secondary': '#FFFFFF',
+                        'secondary-container': '#E2E8F0',
+                        'on-secondary-container': '#1E293B',
+                        'price-accent': '#DC3545',
+                        'on-price-accent': '#FFFFFF',
+                        'error': '#DC3545',
+                        'on-error': '#FFFFFF',
+                        'error-container': '#FEE2E2',
+                        'on-error-container': '#991B1B',
+                        'background': '#F8F9FA',
+                        'on-background': '#191B23',
+                        'surface': '#F8F9FA',
+                        'on-surface': '#191B23',
+                        'on-surface-variant': '#4B5563',
+                        'card': '#FFFFFF',
+                        'on-card': '#191B23',
+                        'surface-subtle': '#F1F5F9',
+                        'on-surface-subtle': '#334155',
+                        'border': '#E5E7EB',
+                        'outline': '#9CA3AF',
+                        'status-pending': '#FFC107',
+                        'on-status-pending': '#191B23',
+                        'status-shipping': '#0DCAF0',
+                        'on-status-shipping': '#0F172A',
+                        'status-done': '#198754',
+                        'on-status-done': '#FFFFFF',
+                        'status-cancelled': '#DC3545',
+                        'on-status-cancelled': '#FFFFFF'
+                    },
+                    borderRadius: {
+                        'sm': '4px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'full': '9999px'
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '48px',
+                        'page-margin': '24px'
+                    },
+                    fontFamily: {
+                        'display': ['"Inter"', 'sans-serif'],
+                        'headline': ['"Inter"', 'sans-serif'],
+                        'title': ['"Inter"', 'sans-serif'],
+                        'body': ['"Inter"', 'sans-serif'],
+                        'label': ['"Inter"', 'sans-serif'],
+                        'mono': ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+</html>

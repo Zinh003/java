@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: commonHead('Quản lý sản phẩm — MiniShop Admin')}"></head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<header th:replace="~{fragments/header :: siteHeader}"></header>
+
+<main class="flex-1 max-w-[1320px] mx-auto w-full px-gutter-md lg:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <!-- Thanh điều hướng Admin -->
+    <div class="rounded-md bg-card border border-border shadow-sm p-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5">
+            <a th:href="@{/admin/dashboard}" class="admin-tab">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+                Tổng quan
+            </a>
+            <a th:href="@{/admin/orders}" class="admin-tab">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+                Quản lý đơn hàng
+            </a>
+            <a th:href="@{/admin/products}" class="admin-tab active" sec:authorize="hasRole('OWNER')">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smartphone</span>
+                Quản lý sản phẩm
+            </a>
+        </div>
+
+        <form th:action="@{/admin/logout}" method="post" class="inline px-2">
+            <button type="submit"
+                    class="rounded border border-border bg-card px-3 py-1.5 text-[12px] font-semibold text-on-surface hover:bg-surface-subtle transition-colors">
+                Đăng xuất
+            </button>
+        </form>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success">
+        <span th:text="${successMessage}">Thành công</span>
+        <button type="button" class="alert-close" aria-label="Đóng">&times;</button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-error">
+        <span th:text="${errorMessage}">Lỗi</span>
+        <button type="button" class="alert-close" aria-label="Đóng">&times;</button>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="font-headline font-bold text-[26px] text-on-surface">Quản lý sản phẩm (FR-006)</h1>
+            <p class="text-[14px] text-on-surface-variant">
+                Chỉ Chủ cửa hàng (OWNER) mới có quyền thêm, sửa, xóa. Sản phẩm đã phát sinh đơn hàng sẽ bị chặn xóa cứng (RULE-003).
+            </p>
+        </div>
+        <a th:href="@{/admin/products/new}"
+           class="inline-flex items-center gap-2 rounded bg-primary text-on-primary px-5 py-2.5 text-[14px] font-semibold shadow-sm hover:bg-primary-hover transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            Thêm điện thoại mới
+        </a>
+    </div>
+
+    <div class="rounded-md bg-card border border-border shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[14px] min-w-[760px]">
+                <thead class="bg-surface border-b border-border text-[12px] font-semibold text-on-surface-variant uppercase">
+                <tr>
+                    <th class="px-4 py-3">ID</th>
+                    <th class="px-4 py-3">Ảnh</th>
+                    <th class="px-4 py-3">Tên sản phẩm</th>
+                    <th class="px-4 py-3 text-right">Giá bán</th>
+                    <th class="px-4 py-3">Toàn vẹn dữ liệu</th>
+                    <th class="px-4 py-3 text-right">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                <tr th:each="p : ${products}" class="hover:bg-surface/60 transition-colors">
+                    <td class="px-4 py-3 font-mono font-semibold text-on-surface-variant" th:text="${p.id}">1</td>
+                    <td class="px-4 py-3"><img th:src="${p.imageUrl}" th:alt="${p.name}" class="table-thumb"></td>
+                    <td class="px-4 py-3">
+                        <div class="font-semibold text-on-surface" th:text="${p.name}">Tên SP</div>
+                        <div class="text-[12.5px] text-on-surface-variant max-w-sm truncate" th:text="${p.description}">Mô tả</div>
+                    </td>
+                    <td class="px-4 py-3 text-right font-bold text-price-accent tabular-nums whitespace-nowrap"
+                        th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</td>
+                    <td class="px-4 py-3">
+                        <span th:if="${usedInOrderMap[p.id]}" class="badge badge-pending" title="Không thể xóa cứng theo RULE-003">
+                            Đã phát sinh đơn
+                        </span>
+                        <span th:unless="${usedInOrderMap[p.id]}" class="badge badge-done">
+                            Có thể xóa
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-2">
+                            <a th:href="@{/admin/products/{id}/edit(id=${p.id})}"
+                               class="rounded border border-border bg-card px-3 py-1.5 text-[12px] font-semibold text-on-surface hover:bg-surface-subtle transition-colors">
+                                Sửa
+                            </a>
+                            <form th:action="@{/admin/products/{id}/delete(id=${p.id})}" method="post" class="inline"
+                                  onsubmit="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này không?');">
+                                <button type="submit"
+                                        class="rounded border border-[#FECACA] bg-[#FEE2E2] px-3 py-1.5 text-[12px] font-semibold text-[#991B1B] hover:bg-error hover:text-white transition-colors">
+                                    Xóa
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
+</body>
+</html>

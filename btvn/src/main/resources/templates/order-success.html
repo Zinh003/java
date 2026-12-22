@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('Đặt hàng thành công — MiniShop')}"></head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<header th:replace="~{fragments/header :: siteHeader}"></header>
+
+<main class="flex-1 max-w-[1320px] mx-auto w-full px-gutter-md lg:px-gutter-lg py-gutter-xl flex items-center justify-center">
+    <div class="w-full max-w-[640px] rounded-lg bg-card border border-border shadow-sm p-gutter-lg lg:p-gutter-xl text-center flex flex-col items-center gap-4">
+        <span class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#DCFCE7] text-[#198754]">
+            <span class="material-symbols-outlined text-[40px]" aria-hidden="true">check_circle</span>
+        </span>
+
+        <h1 class="font-headline font-bold text-[26px] text-on-surface">Đặt hàng COD thành công!</h1>
+        <p class="text-[14px] text-on-surface-variant max-w-md">
+            Cảm ơn <strong class="text-on-surface" th:text="${order.customerName}">quý khách</strong> đã đặt hàng tại MiniShop.
+            Vui lòng lưu lại mã đơn bên dưới để tra cứu trạng thái hoặc hủy đơn trong vòng 2 giờ.
+        </p>
+
+        <div class="inline-flex items-center gap-3 rounded-md border-2 border-dashed border-primary bg-primary-container/30 px-5 py-3">
+            <span class="font-mono font-bold text-[22px] text-primary tracking-wider" th:text="${order.id}">ORD00001</span>
+            <button type="button"
+                    th:attr="onclick=|copyText('${order.id}', this)|"
+                    class="rounded bg-primary text-on-primary px-3 py-1.5 text-[12px] font-semibold hover:bg-primary-hover transition-colors">
+                Sao chép
+            </button>
+        </div>
+
+        <div class="w-full text-left rounded-md bg-surface border border-border p-4 flex flex-col gap-2.5 text-[14px]">
+            <div class="flex justify-between items-center">
+                <span class="text-on-surface-variant">Trạng thái</span>
+                <span class="badge" th:classappend="${order.status.badgeClass}" th:text="${order.status.label}">Chờ xử lý</span>
+            </div>
+            <div class="flex justify-between gap-4">
+                <span class="text-on-surface-variant shrink-0">Người nhận</span>
+                <strong class="text-right" th:text="${order.customerName} + ' — ' + ${order.phone}">Tên - SĐT</strong>
+            </div>
+            <div class="flex justify-between gap-4">
+                <span class="text-on-surface-variant shrink-0">Địa chỉ</span>
+                <span class="text-right" th:text="${order.address}">Địa chỉ</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-on-surface-variant">Thời gian đặt (GMT+7)</span>
+                <span class="tabular-nums" th:text="${#temporals.format(order.createdAt, 'HH:mm dd/MM/yyyy')}">--</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-on-surface-variant">Phí vận chuyển</span>
+                <span class="font-semibold text-[#198754]">Miễn phí (0₫)</span>
+            </div>
+            <div class="flex justify-between items-baseline border-t border-dashed border-border pt-2.5">
+                <span class="font-semibold text-on-card">Tổng tiền COD</span>
+                <span class="font-display font-bold text-[20px] text-price-accent tabular-nums"
+                      th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</span>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 justify-center pt-2">
+            <a th:href="@{/orders/track(q=${order.id})}"
+               class="inline-flex items-center gap-2 rounded bg-primary text-on-primary px-6 py-2.5 text-[14px] font-semibold hover:bg-primary-hover transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">package_2</span>
+                Tra cứu đơn hàng
+            </a>
+            <a th:href="@{/}"
+               class="inline-flex items-center gap-2 rounded border border-border bg-card text-on-surface px-6 py-2.5 text-[14px] font-semibold hover:bg-surface-subtle transition-colors">
+                Về trang chủ
+            </a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
+</body>
+</html>

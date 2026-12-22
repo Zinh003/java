@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('403 — Không có quyền truy cập | MiniShop')}"></head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<header th:replace="~{fragments/header :: siteHeader}"></header>
+
+<main class="flex-1 max-w-[1320px] mx-auto w-full px-gutter-md lg:px-gutter-lg py-gutter-xl flex items-center justify-center">
+    <div class="w-full max-w-[520px] rounded-lg bg-card border border-border shadow-sm p-10 text-center flex flex-col items-center gap-4">
+        <span class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-error-container text-error">
+            <span class="material-symbols-outlined text-[40px]" aria-hidden="true">block</span>
+        </span>
+        <h1 class="font-headline font-bold text-[24px] text-on-surface">403 — Không có quyền truy cập</h1>
+        <p class="text-[14px] text-on-surface-variant">
+            Tài khoản của bạn không có quyền thực hiện chức năng này theo quy định phân quyền của MiniShop (NFR-002).
+        </p>
+        <div class="flex flex-wrap gap-3 justify-center pt-2">
+            <a th:href="@{/admin/dashboard}"
+               class="inline-flex items-center rounded bg-primary text-on-primary px-5 py-2.5 text-[14px] font-semibold hover:bg-primary-hover transition-colors">
+                Về trang tổng quan
+            </a>
+            <a th:href="@{/}"
+               class="inline-flex items-center rounded border border-border bg-card px-5 py-2.5 text-[14px] font-semibold text-on-surface hover:bg-surface-subtle transition-colors">
+                Về trang chủ
+            </a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
+</body>
+</html>

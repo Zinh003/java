@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('Tra cứu đơn hàng — MiniShop')}"></head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<header th:replace="~{fragments/header :: siteHeader}"></header>
+
+<main class="flex-1 max-w-[1320px] mx-auto w-full px-gutter-md lg:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <div th:if="${successMessage}" class="alert alert-success">
+        <span th:text="${successMessage}">Thành công</span>
+        <button type="button" class="alert-close" aria-label="Đóng">&times;</button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-error">
+        <span th:text="${errorMessage}">Lỗi</span>
+        <button type="button" class="alert-close" aria-label="Đóng">&times;</button>
+    </div>
+
+    <!-- SCR-005: Khu vực tra cứu -->
+    <section class="rounded-lg bg-card border border-border shadow-sm p-gutter-lg lg:p-gutter-xl flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-primary-container text-primary">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">package_2</span>
+            </span>
+            <div>
+                <h1 class="font-headline font-bold text-[24px] md:text-[28px] text-on-surface leading-tight">Tra cứu & Hủy đơn hàng</h1>
+                <p class="text-[14px] text-on-surface-variant">
+                    Nhập <strong>Mã đơn hàng</strong> (VD: <code class="font-mono font-semibold text-primary">ORD00003</code>) hoặc <strong>Số điện thoại đặt hàng</strong>.
+                </p>
+            </div>
+        </div>
+
+        <form th:action="@{/orders/track}" method="get" class="flex flex-col sm:flex-row gap-3 max-w-2xl mt-2">
+            <input type="text" name="q" th:value="${query}"
+                   placeholder="Nhập mã đơn (ORD00001) hoặc SĐT (0912345678)"
+                   class="flex-1 rounded-full border border-border bg-surface px-5 py-2.5 text-[14px] focus:border-primary focus:ring-1 focus:ring-primary">
+            <button type="submit"
+                    class="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-6 py-2.5 text-[14px] font-semibold hover:bg-primary-hover transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+                <span>Tra cứu ngay</span>
+            </button>
+        </form>
+
+        <p class="text-[12.5px] text-on-surface-variant flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">info</span>
+            Khách hàng có thể hủy đơn khi đang ở trạng thái <strong>Chờ xử lý (Pending)</strong> trong vòng <strong>2 giờ</strong> kể từ thời điểm đặt (RULE-001).
+        </p>
+    </section>
+
+    <!-- Không tìm thấy đơn (FR-005) -->
+    <div th:if="${searched and #lists.isEmpty(orders)}"
+         class="rounded-md bg-card border border-dashed border-border p-12 text-center flex flex-col items-center gap-2">
+        <span class="material-symbols-outlined text-[48px] text-outline" aria-hidden="true">inventory_2</span>
+        <h2 class="font-title font-semibold text-[18px] text-on-surface">Không tìm thấy đơn hàng</h2>
+        <p class="text-[14px] text-on-surface-variant">Vui lòng kiểm tra lại mã đơn hàng hoặc số điện thoại bạn vừa nhập.</p>
+    </div>
+
+    <!-- Kết quả tra cứu đơn hàng -->
+    <article th:each="order : ${orders}" class="rounded-md bg-card border border-border shadow-sm overflow-hidden">
+        <div class="bg-surface border-b border-border px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="font-mono font-bold text-[16px] text-primary" th:text="${order.id}">ORD00001</span>
+                <span class="text-[13px] text-on-surface-variant tabular-nums"
+                      th:text="'Đặt lúc: ' + ${#temporals.format(order.createdAt, 'HH:mm dd/MM/yyyy')} + ' (GMT+7)'"></span>
+            </div>
+            <span class="badge" th:classappend="${order.status.badgeClass}" th:text="${order.status.label}">Chờ xử lý</span>
+        </div>
+
+        <div class="p-5 flex flex-col gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-[14px] bg-surface rounded p-3.5 border border-border">
+                <div><span class="text-on-surface-variant">Người nhận:</span> <strong th:text="${order.customerName}">Tên</strong></div>
+                <div><span class="text-on-surface-variant">SĐT:</span> <strong class="tabular-nums" th:text="${order.phone}">SĐT</strong></div>
+                <div><span class="text-on-surface-variant">Địa chỉ:</span> <strong th:text="${order.address}">Địa chỉ</strong></div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-[14px]">
+                    <thead>
+                    <tr class="border-b border-border text-on-surface-variant text-[12px] uppercase">
+                        <th class="py-2 pr-3 font-semibold">Sản phẩm</th>
+                        <th class="py-2 px-3 font-semibold text-center">Số lượng</th>
+                        <th class="py-2 px-3 font-semibold text-right">Đơn giá</th>
+                        <th class="py-2 pl-3 font-semibold text-right">Thành tiền</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border/60">
+                    <tr th:each="item : ${order.items}">
+                        <td class="py-2.5 pr-3 font-medium" th:text="${item.product.name}">Tên SP</td>
+                        <td class="py-2.5 px-3 text-center tabular-nums" th:text="${item.quantity}">1</td>
+                        <td class="py-2.5 px-3 text-right tabular-nums"
+                            th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</td>
+                        <td class="py-2.5 pl-3 text-right font-semibold tabular-nums"
+                            th:text="${#numbers.formatDecimal(item.subtotal, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="border-t border-border pt-3 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-[14px] text-on-surface-variant">Tổng tiền COD: </span>
+                    <span class="font-display font-bold text-[20px] text-price-accent tabular-nums"
+                          th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</span>
+                    <span class="ml-2 text-[12px] font-semibold text-[#198754]">(Miễn phí ship)</span>
+                </div>
+
+                <!-- FR-008 & RULE-001 -->
+                <div>
+                    <form th:if="${order.cancellable}"
+                          th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post"
+                          class="flex flex-wrap items-center gap-3"
+                          onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này không?');">
+                        <input type="hidden" name="q" th:value="${query}">
+                        <span class="inline-flex items-center gap-1 text-[13px] font-medium text-[#92400E] bg-[#FEF3C7] px-2.5 py-1 rounded-full tabular-nums">
+                            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">timer</span>
+                            <span th:text="'Còn ' + ${order.minutesRemainingToCancel} + ' phút để hủy'"></span>
+                        </span>
+                        <button type="submit"
+                                class="inline-flex items-center gap-1.5 rounded bg-error text-on-error px-4 py-2 text-[13px] font-semibold hover:opacity-90 transition">
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cancel</span>
+                            Hủy đơn hàng
+                        </button>
+                    </form>
+
+                    <span th:if="${!order.cancellable and order.status.name() == 'Pending'}"
+                          class="text-[13px] font-medium text-on-surface-variant">
+                        ⏱️ Đã quá thời hạn 2 giờ — không thể hủy đơn
+                    </span>
+                    <span th:if="${order.status.name() == 'Shipping' or order.status.name() == 'Done'}"
+                          class="text-[13px] font-medium text-on-surface-variant">
+                        Đơn hàng đang/đã giao — không thể hủy
+                    </span>
+                </div>
+            </div>
+        </div>
+    </article>
+</main>
+
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
+</body>
+</html>

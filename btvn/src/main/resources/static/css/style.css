@@ -1,0 +1,156 @@
+/* =====================================================
+   MiniShop Clean Tech — Design System Tokens & Helpers
+   Aligned with Stitch UI (minishop_design_system.md)
+   ===================================================== */
+
+:root {
+    --ms-primary: #2563EB;
+    --ms-primary-hover: #1D4ED8;
+    --ms-primary-container: #DBEAFE;
+    --ms-on-primary-container: #1E3A8A;
+    --ms-price: #DC3545;
+    --ms-surface: #F8F9FA;
+    --ms-card: #FFFFFF;
+    --ms-border: #E5E7EB;
+    --ms-text: #191B23;
+    --ms-text-muted: #4B5563;
+    --ms-pending: #FFC107;
+    --ms-shipping: #0DCAF0;
+    --ms-done: #198754;
+    --ms-cancelled: #DC3545;
+}
+
+body {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background-color: var(--ms-surface);
+    color: var(--ms-text);
+    -webkit-font-smoothing: antialiased;
+}
+
+.material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Status Badges matching minishop_design_system.md */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    white-space: nowrap;
+}
+
+.badge-pending {
+    background-color: var(--ms-pending);
+    color: #191B23;
+}
+
+.badge-shipping {
+    background-color: var(--ms-shipping);
+    color: #0F172A;
+}
+
+.badge-done {
+    background-color: var(--ms-done);
+    color: #FFFFFF;
+}
+
+.badge-cancelled {
+    background-color: var(--ms-cancelled);
+    color: #FFFFFF;
+}
+
+/* Flash Alerts / Toasts */
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    animation: ms-enter 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.alert-success {
+    background-color: #ECFDF5;
+    color: #065F46;
+    border-color: #A7F3D0;
+}
+
+.alert-error {
+    background-color: #FEE2E2;
+    color: #991B1B;
+    border-color: #FECACA;
+}
+
+.alert-warning {
+    background-color: #FEF3C7;
+    color: #92400E;
+    border-color: #FDE68A;
+}
+
+.alert-close {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    color: inherit;
+    opacity: 0.7;
+}
+
+.alert-close:hover {
+    opacity: 1;
+}
+
+.field-error {
+    color: var(--ms-price);
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-top: 5px;
+    display: block;
+}
+
+.is-invalid {
+    border-color: var(--ms-price) !important;
+    background-color: #FEF2F2 !important;
+}
+
+@keyframes ms-enter {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

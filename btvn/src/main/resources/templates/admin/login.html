@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('Đăng nhập nội bộ — MiniShop Admin')}"></head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<header th:replace="~{fragments/header :: siteHeader}"></header>
+
+<main class="flex-1 max-w-[1320px] mx-auto w-full px-gutter-md lg:px-gutter-lg py-gutter-xl flex items-center justify-center">
+    <div class="w-full max-w-[440px] rounded-lg bg-card border border-border shadow-sm p-gutter-lg lg:p-gutter-xl flex flex-col gap-5">
+        <div class="text-center flex flex-col items-center gap-2">
+            <span class="inline-flex items-center justify-center w-12 h-12 rounded-md bg-primary-container text-primary">
+                <span class="material-symbols-outlined text-[28px]" aria-hidden="true">admin_panel_settings</span>
+            </span>
+            <h1 class="font-headline font-bold text-[24px] text-on-surface">Đăng nhập nội bộ</h1>
+            <p class="text-[13px] text-on-surface-variant">
+                Dành riêng cho Chủ cửa hàng (Owner) và Nhân viên bán hàng (Staff)
+            </p>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-error">
+            <span>Tên đăng nhập hoặc mật khẩu không chính xác.</span>
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success">
+            <span>Bạn đã đăng xuất thành công.</span>
+        </div>
+
+        <form th:action="@{/admin/login}" method="post" class="flex flex-col gap-4">
+            <div>
+                <label for="username" class="block text-[14px] font-semibold text-on-surface mb-1.5">Tên đăng nhập</label>
+                <input id="username" type="text" name="username" required autofocus
+                       placeholder="owner hoặc staff"
+                       class="w-full rounded border border-border bg-card px-3.5 py-2.5 text-[14px] focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <div>
+                <label for="password" class="block text-[14px] font-semibold text-on-surface mb-1.5">Mật khẩu</label>
+                <input id="password" type="password" name="password" required
+                       placeholder="Nhập mật khẩu"
+                       class="w-full rounded border border-border bg-card px-3.5 py-2.5 text-[14px] focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <button type="submit"
+                    class="w-full inline-flex items-center justify-center gap-2 rounded bg-primary text-on-primary py-3 text-[15px] font-semibold shadow-sm hover:bg-primary-hover transition-colors">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">login</span>
+                <span>Đăng nhập hệ thống</span>
+            </button>
+        </form>
+
+        <div class="rounded bg-surface border border-border p-3.5 text-[12.5px] text-on-surface-variant flex flex-col gap-1.5">
+            <strong class="text-on-surface">Tài khoản mẫu (H2 seed):</strong>
+            <div>• Chủ cửa hàng (Owner): <code class="font-mono bg-secondary-container text-on-secondary-container px-1.5 py-0.5 rounded font-semibold">owner</code> / <code class="font-mono bg-secondary-container text-on-secondary-container px-1.5 py-0.5 rounded font-semibold">owner123</code></div>
+            <div>• Nhân viên BH (Staff): <code class="font-mono bg-secondary-container text-on-secondary-container px-1.5 py-0.5 rounded font-semibold">staff</code> / <code class="font-mono bg-secondary-container text-on-secondary-container px-1.5 py-0.5 rounded font-semibold">staff123</code></div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
+</body>
+</html>

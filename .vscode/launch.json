@@ -2,6 +2,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "MiniShopApplication",
+            "request": "launch",
+            "mainClass": "com.minishop.MiniShopApplication",
+            "projectName": ""
+        },
+        {
+            "type": "java",
             "name": "QuanLyBanDienThoaiApplication",
             "request": "launch",
             "mainClass": "com.quanlybandienthoai.QuanLyBanDienThoaiApplication",

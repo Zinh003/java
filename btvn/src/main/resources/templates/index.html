@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('MiniShop — Trang chủ | Điện thoại chính hãng giao COD')}"></head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<header th:replace="~{fragments/header :: siteHeader}"></header>
+
+<main class="flex-1 max-w-[1320px] mx-auto w-full px-gutter-md lg:px-gutter-lg py-gutter-lg lg:py-gutter-xl flex flex-col gap-gutter-xl">
+
+    <!-- Thông báo Toast / Alert -->
+    <div th:if="${successMessage}" class="alert alert-success">
+        <span th:text="${successMessage}">Thành công</span>
+        <button type="button" class="alert-close" aria-label="Đóng">&times;</button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-error">
+        <span th:text="${errorMessage}">Lỗi</span>
+        <button type="button" class="alert-close" aria-label="Đóng">&times;</button>
+    </div>
+    <div th:if="${warningMessage}" class="alert alert-warning">
+        <span th:text="${warningMessage}">Cảnh báo</span>
+        <button type="button" class="alert-close" aria-label="Đóng">&times;</button>
+    </div>
+
+    <!-- Hero Banner (ẩn khi đang xem kết quả tìm kiếm cụ thể để gọn giống SCR-001) -->
+    <section th:if="${keyword == null or keyword.isEmpty()}"
+             class="grid grid-cols-12 items-center rounded-lg bg-gradient-to-r from-primary to-primary-hover text-on-primary shadow-sm overflow-hidden">
+        <div class="col-span-12 lg:col-span-8 p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md">
+            <span class="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 border border-white/25 px-3 py-1 text-[12px] font-semibold">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>
+                Miễn phí vận chuyển toàn quốc • Thanh toán COD
+            </span>
+            <h1 class="font-display font-bold text-[28px] md:text-[40px] leading-[1.2] tracking-tight text-on-primary">
+                Điện thoại chính hãng — Giao nhanh thanh toán COD
+            </h1>
+            <p class="text-[16px] text-blue-100 max-w-2xl">
+                Đặt hàng dễ dàng không cần tạo tài khoản. Kiểm tra máy trực tiếp trước khi trả tiền và hỗ trợ hủy đơn linh hoạt trong vòng 2 giờ.
+            </p>
+            <div class="pt-1 flex flex-wrap gap-3">
+                <a href="#featured-products"
+                   class="inline-flex items-center justify-center gap-2 rounded bg-card text-primary px-6 py-2.5 text-[14px] font-semibold shadow-sm hover:bg-surface-subtle transition-colors">
+                    <span>Mua sắm ngay</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+                <a th:href="@{/orders/track}"
+                   class="inline-flex items-center justify-center gap-2 rounded border border-white/30 bg-white/10 text-on-primary px-5 py-2.5 text-[14px] font-semibold hover:bg-white/20 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">package_2</span>
+                    <span>Tra cứu đơn hàng</span>
+                </a>
+            </div>
+        </div>
+        <div class="col-span-12 lg:col-span-4 p-gutter-lg flex items-center justify-center bg-white/5">
+            <div class="grid grid-cols-2 gap-3 w-full max-w-[300px]">
+                <div class="rounded-md bg-white/10 border border-white/20 p-3 flex flex-col items-center text-center">
+                    <span class="material-symbols-outlined text-[28px] mb-1" aria-hidden="true">payments</span>
+                    <span class="text-[12px] font-semibold">Thanh toán COD</span>
+                </div>
+                <div class="rounded-md bg-white/10 border border-white/20 p-3 flex flex-col items-center text-center">
+                    <span class="material-symbols-outlined text-[28px] mb-1" aria-hidden="true">local_shipping</span>
+                    <span class="text-[12px] font-semibold">Free Ship 0đ</span>
+                </div>
+                <div class="rounded-md bg-white/10 border border-white/20 p-3 flex flex-col items-center text-center">
+                    <span class="material-symbols-outlined text-[28px] mb-1" aria-hidden="true">bolt</span>
+                    <span class="text-[12px] font-semibold">Không cần login</span>
+                </div>
+                <div class="rounded-md bg-white/10 border border-white/20 p-3 flex flex-col items-center text-center">
+                    <span class="material-symbols-outlined text-[28px] mb-1" aria-hidden="true">schedule</span>
+                    <span class="text-[12px] font-semibold">Hủy đơn ≤ 2h</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dải cam kết dịch vụ (3 cột) -->
+    <section th:if="${keyword == null or keyword.isEmpty()}"
+             aria-label="Cam kết dịch vụ MiniShop" class="grid grid-cols-12 gap-gutter-md lg:gap-gutter-lg items-stretch">
+        <div class="col-span-12 md:col-span-4 rounded-md bg-card border border-border shadow-sm p-gutter-lg flex items-start gap-gutter-md">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded bg-primary-container text-primary shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">local_shipping</span>
+            </span>
+            <div class="flex flex-col gap-1">
+                <h2 class="font-title font-semibold text-[16px] text-on-card">Thanh toán COD khi nhận hàng</h2>
+                <p class="text-[14px] text-on-surface-variant">Kiểm tra máy trực tiếp và thanh toán tiền mặt cho nhân viên giao hàng.</p>
+            </div>
+        </div>
+
+        <div class="col-span-12 md:col-span-4 rounded-md bg-card border border-border shadow-sm p-gutter-lg flex items-start gap-gutter-md">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded bg-primary-container text-primary shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">bolt</span>
+            </span>
+            <div class="flex flex-col gap-1">
+                <h2 class="font-title font-semibold text-[16px] text-on-card">Đặt nhanh không cần tài khoản</h2>
+                <p class="text-[14px] text-on-surface-variant">Chỉ cần nhập họ tên, số điện thoại và địa chỉ để hoàn tất đơn trong 3 phút.</p>
+            </div>
+        </div>
+
+        <div class="col-span-12 md:col-span-4 rounded-md bg-card border border-border shadow-sm p-gutter-lg flex items-start gap-gutter-md">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded bg-primary-container text-primary shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">schedule</span>
+            </span>
+            <div class="flex flex-col gap-1">
+                <h2 class="font-title font-semibold text-[16px] text-on-card">Hỗ trợ hủy đơn trong 2 giờ</h2>
+                <p class="text-[14px] text-on-surface-variant">Tra cứu bằng mã đơn hàng và hủy nhanh khi đơn đang ở trạng thái chờ xử lý.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Danh sách sản phẩm & Tìm kiếm (SCR-001) -->
+    <section id="featured-products" class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+            <div>
+                <h2 th:if="${keyword == null or keyword.isEmpty()}"
+                    class="font-headline font-bold text-[24px] text-on-surface">Sản phẩm nổi bật</h2>
+                <h2 th:if="${keyword != null and !keyword.isEmpty()}"
+                    class="font-headline font-bold text-[24px] text-on-surface">
+                    Kết quả tìm kiếm cho "<span class="text-primary" th:text="${keyword}"></span>"
+                </h2>
+                <p class="text-[14px] text-on-surface-variant" th:text="'Hiển thị ' + ${totalFound} + ' sản phẩm chính hãng sẵn sàng giao COD'">
+                    Hiển thị 0 sản phẩm
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <a th:href="@{/}"
+                   th:classappend="${keyword == null or keyword.isEmpty()} ? 'bg-primary text-on-primary border-primary' : 'bg-card text-on-card border-border hover:bg-surface-subtle'"
+                   class="rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-colors">Tất cả</a>
+                <a th:href="@{/(q='iPhone')}"
+                   th:classappend="${keyword == 'iPhone'} ? 'bg-primary text-on-primary border-primary' : 'bg-card text-on-card border-border hover:bg-surface-subtle'"
+                   class="rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-colors">iPhone</a>
+                <a th:href="@{/(q='Samsung')}"
+                   th:classappend="${keyword == 'Samsung'} ? 'bg-primary text-on-primary border-primary' : 'bg-card text-on-card border-border hover:bg-surface-subtle'"
+                   class="rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-colors">Samsung</a>
+                <a th:href="@{/(q='Xiaomi')}"
+                   th:classappend="${keyword == 'Xiaomi'} ? 'bg-primary text-on-primary border-primary' : 'bg-card text-on-card border-border hover:bg-surface-subtle'"
+                   class="rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-colors">Xiaomi</a>
+                <a th:href="@{/(q='OPPO')}"
+                   th:classappend="${keyword == 'OPPO'} ? 'bg-primary text-on-primary border-primary' : 'bg-card text-on-card border-border hover:bg-surface-subtle'"
+                   class="rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-colors">OPPO</a>
+                <a th:if="${keyword != null and !keyword.isEmpty()}" th:href="@{/}"
+                   class="rounded-full px-3 py-1.5 text-[13px] font-semibold text-price-accent hover:bg-error-container transition-colors">
+                    ✕ Xóa lọc
+                </a>
+            </div>
+        </div>
+
+        <!-- Trạng thái không tìm thấy sản phẩm (FR-001) -->
+        <div th:if="${#lists.isEmpty(products)}"
+             class="rounded-md bg-card border border-dashed border-border p-12 text-center flex flex-col items-center gap-3">
+            <span class="material-symbols-outlined text-[48px] text-outline" aria-hidden="true">search_off</span>
+            <h3 class="font-title font-semibold text-[20px] text-on-surface">Không tìm thấy sản phẩm</h3>
+            <p class="text-[14px] text-on-surface-variant max-w-md">
+                Không có mẫu điện thoại nào phù hợp với từ khóa bạn vừa nhập. Hãy thử từ khóa khác hoặc xem toàn bộ danh mục.
+            </p>
+            <a th:href="@{/}" class="mt-2 inline-flex items-center gap-2 rounded bg-primary text-on-primary px-5 py-2.5 text-[14px] font-semibold hover:bg-primary-hover transition-colors">
+                Xem tất cả sản phẩm
+            </a>
+        </div>
+
+        <!-- Lưới 4 cột chuẩn Stitch (12-column grid) -->
+        <div th:unless="${#lists.isEmpty(products)}" class="grid grid-cols-12 gap-gutter-md lg:gap-gutter-lg items-stretch">
+            <article th:each="product : ${products}"
+                     class="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3 h-full rounded-md bg-card text-on-card border border-border shadow-sm p-gutter-md flex flex-col gap-3 transition-shadow hover:shadow-md">
+                <a th:href="@{/products/{id}(id=${product.id})}"
+                   class="aspect-square w-full rounded bg-surface flex items-center justify-center overflow-hidden p-3">
+                    <img th:src="${product.imageUrl}" th:alt="${product.name}" loading="lazy"
+                         class="w-full h-full object-contain transition-transform duration-150 hover:scale-105">
+                </a>
+
+                <a th:href="@{/products/{id}(id=${product.id})}"
+                   class="font-title font-semibold text-[16px] leading-[22px] text-on-card hover:text-primary line-clamp-2 min-h-[44px]"
+                   th:text="${product.name}">
+                    Tên điện thoại
+                </a>
+
+                <div class="mt-auto">
+                    <span class="font-title font-bold text-[20px] text-price-accent tabular-nums"
+                          th:text="${#numbers.formatDecimal(product.price, 0, 'POINT', 0, 'COMMA')} + '₫'">
+                        0₫
+                    </span>
+                </div>
+
+                <footer class="grid grid-cols-2 gap-2 pt-1">
+                    <a th:href="@{/products/{id}(id=${product.id})}"
+                       class="inline-flex items-center justify-center rounded border border-primary bg-card text-primary px-2 py-2 text-[12px] font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors">
+                        Xem chi tiết
+                    </a>
+                    <form th:action="@{/cart/add}" method="post" class="flex">
+                        <input type="hidden" name="productId" th:value="${product.id}">
+                        <input type="hidden" name="quantity" value="1">
+                        <input type="hidden" name="redirectTo" value="cart">
+                        <button type="submit"
+                                class="w-full inline-flex items-center justify-center rounded bg-primary text-on-primary px-2 py-2 text-[12px] font-semibold hover:bg-primary-hover transition-colors">
+                            Thêm vào giỏ
+                        </button>
+                    </form>
+                </footer>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
+</body>
+</html>

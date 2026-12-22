@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('Thanh toán COD — MiniShop')}"></head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<header th:replace="~{fragments/header :: siteHeader}"></header>
+
+<main class="flex-1 max-w-[1320px] mx-auto w-full px-gutter-md lg:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="font-headline font-bold text-[28px] md:text-[32px] text-on-surface">Thanh toán khi nhận hàng (COD)</h1>
+            <p class="text-[14px] text-on-surface-variant">Không cần đăng nhập tài khoản — hoàn tất đặt hàng trong vòng dưới 3 phút.</p>
+        </div>
+        <a th:href="@{/cart}" class="inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary hover:underline">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            Quay lại giỏ hàng
+        </a>
+    </div>
+
+    <!-- SCR-004: 7/5 split -->
+    <div class="grid grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Form nhập thông tin người nhận (FR-007) -->
+        <section class="col-span-12 lg:col-span-7 rounded-md bg-card border border-border shadow-sm p-gutter-lg">
+            <div class="flex items-center gap-2 border-b border-border pb-3 mb-5">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary-container text-primary">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
+                </span>
+                <h2 class="font-title font-semibold text-[18px] text-on-card">Thông tin người nhận</h2>
+            </div>
+
+            <form th:action="@{/checkout}" th:object="${checkoutForm}" method="post" novalidate class="flex flex-col gap-4">
+                <div>
+                    <label for="customerName" class="block text-[14px] font-semibold text-on-surface mb-1.5">
+                        Họ và tên <span class="text-price-accent">*</span>
+                    </label>
+                    <input id="customerName" type="text" th:field="*{customerName}"
+                           th:classappend="${#fields.hasErrors('customerName')} ? 'is-invalid' : ''"
+                           placeholder="Ví dụ: Nguyễn Văn An"
+                           class="w-full rounded border border-border bg-card px-3.5 py-2.5 text-[14px] focus:border-primary focus:ring-1 focus:ring-primary">
+                    <span class="field-error" th:if="${#fields.hasErrors('customerName')}" th:errors="*{customerName}">Lỗi họ tên</span>
+                </div>
+
+                <div>
+                    <label for="phone" class="block text-[14px] font-semibold text-on-surface mb-1.5">
+                        Số điện thoại <span class="text-price-accent">*</span>
+                    </label>
+                    <input id="phone" type="tel" th:field="*{phone}"
+                           th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid' : ''"
+                           placeholder="Ví dụ: 0912345678 (10–11 chữ số, bắt đầu bằng 0)"
+                           class="w-full rounded border border-border bg-card px-3.5 py-2.5 text-[14px] tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+                    <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Lỗi số điện thoại</span>
+                </div>
+
+                <div>
+                    <label for="address" class="block text-[14px] font-semibold text-on-surface mb-1.5">
+                        Địa chỉ giao hàng chi tiết <span class="text-price-accent">*</span>
+                    </label>
+                    <textarea id="address" rows="3" th:field="*{address}"
+                              th:classappend="${#fields.hasErrors('address')} ? 'is-invalid' : ''"
+                              placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố"
+                              class="w-full rounded border border-border bg-card px-3.5 py-2.5 text-[14px] focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+                    <span class="field-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}">Lỗi địa chỉ</span>
+                </div>
+
+                <!-- Phương thức thanh toán duy nhất COD -->
+                <div class="rounded-md border-2 border-primary bg-primary-container/30 p-4 flex items-start gap-3">
+                    <span class="material-symbols-outlined text-[24px] text-primary mt-0.5" aria-hidden="true">payments</span>
+                    <div>
+                        <div class="font-semibold text-[14px] text-on-primary-container">Thanh toán tiền mặt khi nhận hàng (COD)</div>
+                        <p class="text-[13px] text-on-surface-variant mt-0.5">
+                            Bạn kiểm tra điện thoại trước khi thanh toán trực tiếp cho nhân viên giao hàng. Hỗ trợ hủy đơn trong vòng 2 giờ.
+                        </p>
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="w-full inline-flex items-center justify-center gap-2 rounded bg-primary text-on-primary py-3.5 px-6 text-[15px] font-semibold shadow-sm hover:bg-primary-hover transition-colors mt-1">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+                    <span>Xác nhận đặt hàng COD</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- Tóm tắt đơn hàng -->
+        <aside class="col-span-12 lg:col-span-5 lg:sticky lg:top-24 rounded-md bg-card border border-border shadow-sm p-gutter-lg flex flex-col gap-4">
+            <h2 class="font-title font-semibold text-[18px] text-on-card border-b border-border pb-3">Đơn hàng của bạn</h2>
+
+            <div class="divide-y divide-border">
+                <div th:each="item : ${items}" class="py-3 flex items-center justify-between gap-3 text-[14px]">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img th:src="${item.imageUrl}" th:alt="${item.name}"
+                             class="w-12 h-12 rounded bg-surface border border-border p-1 object-contain shrink-0">
+                        <div class="min-w-0">
+                            <div class="font-semibold text-on-card truncate" th:text="${item.name}">Tên SP</div>
+                            <div class="text-[12px] text-on-surface-variant tabular-nums" th:text="'Số lượng: ' + ${item.quantity}">SL: 1</div>
+                        </div>
+                    </div>
+                    <strong class="text-[14px] text-on-surface tabular-nums whitespace-nowrap"
+                            th:text="${#numbers.formatDecimal(item.subtotal, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</strong>
+                </div>
+            </div>
+
+            <div class="border-t border-border pt-3 flex flex-col gap-2 text-[14px]">
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Phí vận chuyển</span>
+                    <span class="font-semibold text-[#198754]">Miễn phí (0₫)</span>
+                </div>
+                <div class="flex justify-between items-baseline pt-2 border-t border-dashed border-border">
+                    <span class="font-semibold text-[16px] text-on-card">Tổng thanh toán</span>
+                    <span class="font-display font-bold text-[24px] text-price-accent tabular-nums"
+                          th:text="${#numbers.formatDecimal(totalAmount, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: siteFooter}"></footer>
+</body>
+</html>

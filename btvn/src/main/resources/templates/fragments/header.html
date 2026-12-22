@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="siteHeader" class="sticky top-0 z-30 bg-card border-b border-border shadow-sm">
+    <div class="max-w-[1320px] mx-auto w-full px-gutter-md lg:px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+        <!-- Logo bên trái -->
+        <a th:href="@{/}" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-primary text-on-primary shadow-sm">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">smartphone</span>
+            </span>
+            <span class="flex flex-col">
+                <span class="font-title font-bold text-[20px] text-primary leading-none tracking-tight">MiniShop</span>
+                <span class="font-label text-[11px] font-medium text-on-surface-variant mt-0.5">www.minishop.com</span>
+            </span>
+        </a>
+
+        <!-- Thanh tìm kiếm ở giữa (FR-001) -->
+        <form th:action="@{/}" method="get" class="order-3 lg:order-2 w-full lg:w-auto lg:flex-1 lg:max-w-lg flex items-center" role="search">
+            <label class="sr-only" for="header-search-input">Tìm kiếm điện thoại</label>
+            <div class="flex w-full items-stretch rounded-full border border-border bg-surface overflow-hidden focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition">
+                <input id="header-search-input" type="search" name="q" th:value="${keyword}"
+                       placeholder="Tìm kiếm điện thoại (iPhone, Samsung, Xiaomi...)"
+                       class="flex-1 bg-transparent border-0 px-gutter-md py-2 text-[14px] text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none">
+                <button type="submit" aria-label="Tìm kiếm"
+                        class="inline-flex items-center justify-center bg-primary text-on-primary px-gutter-md hover:bg-primary-hover transition-colors">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+                </button>
+            </div>
+        </form>
+
+        <!-- Liên kết bên phải (Khách hàng không cần đăng nhập) -->
+        <nav aria-label="Điều hướng chính" class="order-2 lg:order-3 flex items-center gap-2 sm:gap-3">
+            <a th:href="@{/orders/track}"
+               class="inline-flex items-center gap-1.5 px-3 py-2 rounded text-[14px] font-semibold text-on-surface hover:text-primary hover:bg-surface-subtle transition-colors">
+                <span class="material-symbols-outlined text-[18px] hidden sm:inline" aria-hidden="true">package_2</span>
+                <span>Tra cứu đơn</span>
+            </a>
+
+            <a th:href="@{/cart}"
+               class="relative inline-flex items-center gap-1.5 rounded bg-surface-subtle text-on-surface px-3.5 py-2 text-[14px] font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors"
+               aria-label="Giỏ hàng">
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">shopping_cart</span>
+                <span class="hidden sm:inline">Giỏ hàng</span>
+                <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-price-accent text-on-price-accent text-[11px] font-bold tabular-nums"
+                      th:text="${cartCount != null ? cartCount : 0}">0</span>
+            </a>
+
+            <a th:href="@{/admin/dashboard}"
+               class="inline-flex items-center gap-1 rounded border border-border bg-card text-on-surface-variant px-2.5 py-1.5 text-[12px] font-semibold hover:bg-surface-subtle hover:text-on-surface transition-colors">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">admin_panel_settings</span>
+                <span class="hidden md:inline">Quản trị</span>
+            </a>
+        </nav>
+    </div>
+</header>
+</body>
+</html>
