@@ -1,0 +1,51 @@
+{
+  "categories": [
+    { "id": "all", "label": "Tất cả" },
+    { "id": "iphone", "label": "iPhone" },
+    { "id": "android", "label": "Android" }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "category": "iphone",
+      "name": "iPhone 13",
+      "priceValue": 799,
+      "description": "Màn hình 6.1 inch, chip A15 Bionic, hiệu năng ổn định.",
+      "image": "/product/ip13.jfif",
+      "detail": {
+        "size": "146.7 x 71.5 x 7.65 mm",
+        "color": "Hồng / Đen / Trắng",
+        "stock": 12,
+        "fullDescription": "OLED 6.1 inch, camera kép 12MP, hỗ trợ 5G, bảo hành 12 tháng."
+      }
+    },
+    {
+      "id": 2,
+      "category": "android",
+      "name": "Samsung Galaxy S25 Ultra",
+      "priceValue": 1199,
+      "description": "Màn hình lớn, bút S Pen, camera độ phân giải cao.",
+      "image": "/product/s25ultra.jfif",
+      "detail": {
+        "size": "162.8 x 77.6 x 8.2 mm",
+        "color": "Xám Titan / Đen",
+        "stock": 7,
+        "fullDescription": "Dynamic AMOLED 6.9 inch, tích hợp S Pen, pin 5000mAh, sạc nhanh."
+      }
+    },
+    {
+      "id": 3,
+      "category": "android",
+      "name": "Xiaomi 15",
+      "priceValue": 799,
+      "description": "Thiết kế gọn nhẹ, sạc nhanh, hiệu năng mạnh.",
+      "image": "/product/xiaomi15.jfif",
+      "detail": {
+        "size": "152.3 x 71.2 x 8.08 mm",
+        "color": "Đen / Trắng / Xanh",
+        "stock": 19,
+        "fullDescription": "Màn hình 6.36 inch 120Hz, hiệu năng cao, hỗ trợ sạc nhanh có dây và không dây."
+      }
+    }
+  ]
+}

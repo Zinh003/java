@@ -1,0 +1,24 @@
+.App {
+  min-height: 100vh;            /* Chiều cao tối thiểu bằng màn hình */
+  padding: 32px 20px 48px;      /* Đệm quanh trang */
+  background: #f8fafc;          /* Nền sáng tối giản */
+  text-align: center;           /* Căn giữa tiêu đề và khối đầu */
+  font-family: system-ui, -apple-system, sans-serif; /* Font hệ thống */
+}
+
+.App h1 {
+  margin: 0 0 16px;
+  color: #0f172a;
+}
+
+.App h2 {
+  margin: 28px 0 16px;
+  color: #1e293b;
+}
+
+.toolbar {
+  display: flex;                /* Xếp các nút trên cùng 1 hàng */
+  gap: 10px;                    /* Khoảng cách giữa các nút */
+  justify-content: center;      /* Căn giữa nhóm nút */
+  flex-wrap: wrap;              /* Tự xuống dòng trên màn hình hẹp */
+}

@@ -1,0 +1,17 @@
+.button {
+  padding: 8px 14px;            /* Đệm trong tạo kích thước nút */
+  border: 1px solid #cbd5e1;    /* Viền xám nhạt */
+  border-radius: 8px;           /* Bo góc nút */
+  background: #ffffff;          /* Nền trắng */
+  color: #0f172a;               /* Màu chữ */
+  font-size: 14px;              /* Cỡ chữ */
+  font-weight: 500;             /* Độ đậm vừa phải */
+  cursor: pointer;              /* Đổi con trỏ thành bàn tay khi hover */
+  transition: all 0.15s ease;   /* Hiệu ứng chuyển màu mượt */
+}
+
+.button:hover {
+  background: #eff6ff;          /* Đổi nền xanh rất nhạt khi di chuột */
+  border-color: #2563eb;        /* Đổi viền xanh dương */
+  color: #1d4ed8;               /* Đổi màu chữ */
+}

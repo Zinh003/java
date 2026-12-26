@@ -1,0 +1,22 @@
+.avatar-box {
+  display: flex;                /* Xếp ảnh và tên shop theo chiều dọc */
+  flex-direction: column;       /* Đặt tên nằm ngay dưới ảnh đại diện */
+  align-items: center;          /* Căn giữa theo chiều ngang */
+  gap: 8px;                     /* Khoảng cách giữa ảnh và tên */
+  margin-bottom: 18px;          /* Cách thanh nút bên dưới */
+}
+
+.avatar {
+  width: 96px;                  /* Chiều rộng khung avatar */
+  height: 96px;                 /* Chiều cao bằng chiều rộng để tạo hình tròn */
+  border-radius: 50%;           /* Bo tròn thành avatar */
+  object-fit: cover;            /* Cắt ảnh vừa khung, hạn chế méo hình */
+  background: #0f172a;          /* Nền dự phòng nếu ảnh có vùng trong suốt */
+  border: 3px solid #06b6d4;    /* Viền cyan tạo điểm nhấn */
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16); /* Đổ bóng nhẹ */
+}
+
+.avatar-box span {
+  font-weight: 600;             /* Làm đậm tên shop */
+  color: #0f172a;               /* Màu chữ tối dễ đọc */
+}

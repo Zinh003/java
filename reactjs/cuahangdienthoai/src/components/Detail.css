@@ -1,0 +1,11 @@
+.detail-box {
+    margin-top: 10px;                       /*Tạo khoảng cách với đoạn mô tả ngắn phía trên */ 
+    padding-top: 10px;                      /*Đệm trên để tách chữ khỏi đường viền đứt */
+    border-top: 1px dashed #cbd5e1;       /*Đường phân cách giữa tóm tắt và thông tin chi tiết*/  
+    font-size: 13px;                        /*Cỡ chữ nhỏ gọn cho phần thông số*/
+    color: #334155;                       /*Màu xám đậm dễ đọc trên nền trắng*/  
+    line-height: 1.5;                       /*Giãn dòng giúp các thông số thoáng hơn*/
+}
+.detail-box p {
+    margin: 4px 0;                          /*Cách đều giữa kích thước, Màu sắc, Số lượng, Mô tả*/
+}
